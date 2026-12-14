@@ -12,6 +12,7 @@ import autocannon from "autocannon";
 import postgres from "postgres";
 import { migrateBackground } from "../migrate-background.js";
 import { migrate } from "../migrate.js";
+import { reports } from "../demo-lib.js";
 
 export const root = join(import.meta.dirname, "../..");
 export const LOAD_DB = "labqueue_load";
@@ -19,6 +20,15 @@ export const PORT = 3105;
 export const CONNECTIONS = 10;
 export const WARMUP_S = 15;
 export const MEASURE_S = 60;
+/** Пауза перед повтором, с (ADR-0047): охолодження Mac без вентилятора. */
+export const PAUSE_S = Number(process.env.LOAD_PAUSE_S ?? 60);
+/**
+ * Етап вимірів (spec, критерій 11): baseline, fix, library — звіти кожного в
+ * reports/<лаба>/<етап>/, щоб порівнювати, а не перезаписувати.
+ */
+export const STAGE = process.env.LOAD_STAGE ?? "baseline";
+if (!/^[a-z0-9-]+$/.test(STAGE)) throw new Error(`LOAD_STAGE: ${STAGE}`);
+export const out = join(reports, STAGE);
 export const SCENARIOS = /** @type {const} */ (["S11", "S9", "S10", "S12"]);
 
 /** Цикл одного з'єднання: 50 : 30 : 10 : 10 (spec, критерій 3). */
@@ -108,6 +118,21 @@ export async function prepareDatabase() {
   } finally {
     await sql.end();
   }
+}
+
+/**
+ * Перед повтором (ADR-0047): CHECKPOINT скидає на диск WAL від підготовки й
+ * попереднього повтору, а пауза дає Mac охолонути. Без цього RPS падав від
+ * повтору до повтору на 14 % (reports/lab5/baseline-no-pause/).
+ */
+export async function cooldown() {
+  const su = superuser("postgres");
+  try {
+    await su`checkpoint`;
+  } finally {
+    await su.end();
+  }
+  await new Promise((resolve) => setTimeout(resolve, PAUSE_S * 1000));
 }
 
 /** Стенд: CPU, RAM, ОС, Node, PostgreSQL (spec, критерій 1). */

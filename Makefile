@@ -1,5 +1,5 @@
 # Єдиний інтерфейс команд (ADR-0014). Склад цілей — standards/checks.md.
-.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging load profile
+.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging load profile explain
 
 # Маркер встановлених пакетів: npm ci, якщо node_modules відсутній або
 # package-lock.json новіший за нього (sf-4).
@@ -173,6 +173,12 @@ load: build
 profile: build
 	node scripts/db.js up
 	node scripts/load/profile.js
+
+# Критерій 8: EXPLAIN (ANALYZE, BUFFERS) найдорожчого запиту з profile.json
+# → reports/<лаба>/explain.txt. Після make profile.
+explain: $(DEPS)
+	node scripts/db.js up
+	node scripts/load/explain.js
 
 # Локальний кластер PostgreSQL 17 у .pgdata/ на 127.0.0.1:55432 (ADR-0033).
 # Роль, пароль і БД — з DATABASE_URL у .env. db-destroy видаляє всі дані.

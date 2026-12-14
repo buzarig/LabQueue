@@ -14,12 +14,14 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { LAB, reports } from "../demo-lib.js";
+import { LAB } from "../demo-lib.js";
 import {
   CONNECTIONS,
+  PAUSE_S,
   LOAD_DB,
   MEASURE_S,
   WARMUP_S,
+  cooldown,
   environment,
   prepareDatabase,
   probeSummary,
@@ -28,10 +30,12 @@ import {
   startServer,
   summarize,
   superuser,
+  STAGE,
+  out,
 } from "./stand.js";
 
 const TOP = 15;
-mkdirSync(reports, { recursive: true });
+mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "labqueue-profile-"));
 
 /**
@@ -109,6 +113,7 @@ try {
 }
 
 const dataset = await prepareDatabase();
+await cooldown();
 const su = superuser(LOAD_DB);
 const probeOut = join(work, "probe.json");
 const server = await startServer({
@@ -148,7 +153,7 @@ try {
   const latencies = Object.values(mix.byScenario).flatMap((s) => s.latencies);
   const meanLatencyMs = latencies.reduce((a, b) => a + b, 0) / latencies.length;
   const proc = probeSummary(probeOut, from, to);
-  const cpuprofile = join(reports, "app.cpuprofile");
+  const cpuprofile = join(out, "app.cpuprofile");
   // Шляхи файлів — відносно кореня репозиторію: без локального шляху автора.
   writeFileSync(
     cpuprofile,
@@ -163,6 +168,7 @@ try {
 
   const report = {
     lab: LAB,
+    stage: STAGE,
     sha: server.sha,
     date: new Date().toISOString(),
     environment: await environment(),
@@ -170,6 +176,7 @@ try {
       connections: CONNECTIONS,
       warmupS: WARMUP_S,
       measureS: MEASURE_S,
+      pauseS: PAUSE_S,
       nodeArgs: "--cpu-prof",
       note: "затримки під профайлером вищі, ніж у make load; порівнювати частки, не абсолютні мс",
     },
@@ -190,14 +197,14 @@ try {
     cpu: cpuBreakdown(profile),
   };
   writeFileSync(
-    join(reports, "profile.json"),
+    join(out, "profile.json"),
     `${JSON.stringify(report, null, 2)}\n`,
   );
   console.log(
     `profile: ${load.rps} RPS під профайлером; CPU застосунку ${report.perRequest.appCpuMs} мс/запит, SQL ${report.perRequest.sqlMs} мс/запит, затримка ${report.perRequest.meanLatencyMs} мс`,
   );
   console.log(
-    `profile: звіт — reports/${LAB}/profile.json, app.cpuprofile; sha ${server.sha}`,
+    `profile: звіт — reports/${LAB}/${STAGE}/profile.json, app.cpuprofile; sha ${server.sha}`,
   );
   ok = true;
 } finally {

@@ -8,24 +8,28 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LAB, reports } from "../demo-lib.js";
+import { LAB } from "../demo-lib.js";
 import {
   CONNECTIONS,
+  PAUSE_S,
   MEASURE_S,
   SCENARIOS,
   WARMUP_S,
+  cooldown,
   environment,
   prepareDatabase,
   probeSummary,
   runMix,
   startServer,
   summarize,
+  STAGE,
+  out,
 } from "./stand.js";
 
 const REPEATS = Number(process.env.LOAD_REPEATS ?? 5);
 // Лог застосунку (сотні МБ за повтор) і семпли — у тимчасовій теці; після
 // успішного прогону вона видаляється, після збою лишається для розбору.
-mkdirSync(reports, { recursive: true });
+mkdirSync(out, { recursive: true });
 const work = mkdtempSync(join(tmpdir(), "labqueue-load-"));
 
 /** Медіана, мінімум і максимум значення між повторами. @param {(number | null)[]} values */
@@ -48,6 +52,7 @@ let sha = "";
 let dataset;
 for (let i = 1; i <= REPEATS; i++) {
   dataset = await prepareDatabase();
+  await cooldown();
   const probeOut = join(work, `probe-${i}.json`);
   const server = await startServer({
     probeOut,
@@ -81,6 +86,7 @@ const metric = (
 ) => spread(repeats.map(f));
 const report = {
   lab: LAB,
+  stage: STAGE,
   sha,
   date: new Date().toISOString(),
   environment: await environment(),
@@ -88,6 +94,7 @@ const report = {
     connections: CONNECTIONS,
     warmupS: WARMUP_S,
     measureS: MEASURE_S,
+    pauseS: PAUSE_S,
     repeats: REPEATS,
     mix: "S11 50 : S9 30 : S10 10 : S12 10",
   },
@@ -118,12 +125,9 @@ const report = {
     process: { ...proc, series: undefined },
   })),
 };
-writeFileSync(
-  join(reports, "load.json"),
-  `${JSON.stringify(report, null, 2)}\n`,
-);
+writeFileSync(join(out, "load.json"), `${JSON.stringify(report, null, 2)}\n`);
 rmSync(work, { recursive: true, force: true });
-console.log(`load: звіт — reports/${LAB}/load.json, sha ${sha}`);
+console.log(`load: звіт — reports/${LAB}/${STAGE}/load.json, sha ${sha}`);
 if (report.summary.errors > 0) {
   console.error(
     `load: помилок ${report.summary.errors}, очікувалося 0 (критерій 5)`,
