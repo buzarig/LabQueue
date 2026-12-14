@@ -1,0 +1,734 @@
+{
+  "lab": "lab5",
+  "stage": "library",
+  "sha": "6b1b473dfdf4499e0023d475cb81578ad8c4c49f",
+  "date": "2026-12-14T18:41:36.762Z",
+  "environment": {
+    "cpu": "Apple M5",
+    "cores": 10,
+    "ramGb": 16,
+    "os": "Darwin 27.0.0 (Darwin Kernel Version 27.0.0: Tue Aug 11 21:02:59 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8142)",
+    "node": "v24.21.0",
+    "postgres": "17.11 (Homebrew)"
+  },
+  "config": {
+    "connections": 10,
+    "warmupS": 15,
+    "measureS": 60,
+    "pauseS": 60,
+    "nodeArgs": "--cpu-prof",
+    "note": "затримки під профайлером вищі, ніж у make load; порівнювати частки, не абсолютні мс"
+  },
+  "dataset": {
+    "groups": 10,
+    "students": 500,
+    "sessions": 100,
+    "open_sessions": 10,
+    "open_queue_limit": 30,
+    "entries": 10000,
+    "active_entries": 100
+  },
+  "load": {
+    "requests": 482267,
+    "rps": 8037.8,
+    "errors": 0,
+    "connectionErrors": 0,
+    "p50": 0.97,
+    "p95": 2.59,
+    "p99": 3.53,
+    "max": 73.68,
+    "scenarios": {
+      "S11": {
+        "requests": 241137,
+        "rps": 4019,
+        "errors": 0,
+        "statuses": {
+          "200": 241137
+        },
+        "p50": 0.99,
+        "p95": 1.37,
+        "p99": 2.41,
+        "max": 60.59
+      },
+      "S9": {
+        "requests": 144678,
+        "rps": 2411.3,
+        "errors": 0,
+        "statuses": {
+          "200": 144678
+        },
+        "p50": 0.77,
+        "p95": 1.05,
+        "p99": 1.96,
+        "max": 60
+      },
+      "S10": {
+        "requests": 48227,
+        "rps": 803.8,
+        "errors": 0,
+        "statuses": {
+          "201": 48227
+        },
+        "p50": 2.5,
+        "p95": 3.63,
+        "p99": 5.7,
+        "max": 56.97
+      },
+      "S12": {
+        "requests": 48225,
+        "rps": 803.8,
+        "errors": 0,
+        "statuses": {
+          "200": 48225
+        },
+        "p50": 1.87,
+        "p95": 2.78,
+        "p99": 4.34,
+        "max": 73.68
+      }
+    }
+  },
+  "perRequest": {
+    "requests": 482267,
+    "meanLatencyMs": 1.235,
+    "appCpuMs": 0.145,
+    "sqlMs": 0.057,
+    "sqlTotalMs": 27542,
+    "concurrency": 10
+  },
+  "process": {
+    "samples": 60,
+    "cpuMs": 69850,
+    "cpuShare": 1.16,
+    "rssMbMax": 231,
+    "heapUsedMbMax": 120,
+    "loopP99MsMax": 16.28,
+    "loopMaxMs": 58.36,
+    "series": [
+      {
+        "s": 1,
+        "rssMb": 231,
+        "heapUsedMb": 84,
+        "cpuMs": 1170
+      },
+      {
+        "s": 2,
+        "rssMb": 230,
+        "heapUsedMb": 89,
+        "cpuMs": 1112
+      },
+      {
+        "s": 3,
+        "rssMb": 230,
+        "heapUsedMb": 53,
+        "cpuMs": 998
+      },
+      {
+        "s": 4,
+        "rssMb": 230,
+        "heapUsedMb": 69,
+        "cpuMs": 1152
+      },
+      {
+        "s": 5,
+        "rssMb": 230,
+        "heapUsedMb": 46,
+        "cpuMs": 1173
+      },
+      {
+        "s": 6,
+        "rssMb": 230,
+        "heapUsedMb": 91,
+        "cpuMs": 1110
+      },
+      {
+        "s": 7,
+        "rssMb": 230,
+        "heapUsedMb": 80,
+        "cpuMs": 1188
+      },
+      {
+        "s": 8,
+        "rssMb": 226,
+        "heapUsedMb": 48,
+        "cpuMs": 1123
+      },
+      {
+        "s": 9,
+        "rssMb": 188,
+        "heapUsedMb": 120,
+        "cpuMs": 1065
+      },
+      {
+        "s": 10,
+        "rssMb": 202,
+        "heapUsedMb": 62,
+        "cpuMs": 1035
+      },
+      {
+        "s": 11,
+        "rssMb": 215,
+        "heapUsedMb": 110,
+        "cpuMs": 1166
+      },
+      {
+        "s": 12,
+        "rssMb": 221,
+        "heapUsedMb": 86,
+        "cpuMs": 1162
+      },
+      {
+        "s": 13,
+        "rssMb": 222,
+        "heapUsedMb": 42,
+        "cpuMs": 1167
+      },
+      {
+        "s": 14,
+        "rssMb": 223,
+        "heapUsedMb": 32,
+        "cpuMs": 1093
+      },
+      {
+        "s": 15,
+        "rssMb": 223,
+        "heapUsedMb": 66,
+        "cpuMs": 1172
+      },
+      {
+        "s": 16,
+        "rssMb": 224,
+        "heapUsedMb": 48,
+        "cpuMs": 1179
+      },
+      {
+        "s": 17,
+        "rssMb": 225,
+        "heapUsedMb": 72,
+        "cpuMs": 1182
+      },
+      {
+        "s": 18,
+        "rssMb": 225,
+        "heapUsedMb": 93,
+        "cpuMs": 1127
+      },
+      {
+        "s": 19,
+        "rssMb": 224,
+        "heapUsedMb": 58,
+        "cpuMs": 1143
+      },
+      {
+        "s": 20,
+        "rssMb": 224,
+        "heapUsedMb": 66,
+        "cpuMs": 1133
+      },
+      {
+        "s": 21,
+        "rssMb": 225,
+        "heapUsedMb": 99,
+        "cpuMs": 1173
+      },
+      {
+        "s": 22,
+        "rssMb": 225,
+        "heapUsedMb": 64,
+        "cpuMs": 1196
+      },
+      {
+        "s": 23,
+        "rssMb": 225,
+        "heapUsedMb": 76,
+        "cpuMs": 1186
+      },
+      {
+        "s": 24,
+        "rssMb": 225,
+        "heapUsedMb": 51,
+        "cpuMs": 1182
+      },
+      {
+        "s": 25,
+        "rssMb": 226,
+        "heapUsedMb": 48,
+        "cpuMs": 1176
+      },
+      {
+        "s": 26,
+        "rssMb": 226,
+        "heapUsedMb": 65,
+        "cpuMs": 1175
+      },
+      {
+        "s": 27,
+        "rssMb": 226,
+        "heapUsedMb": 85,
+        "cpuMs": 1179
+      },
+      {
+        "s": 28,
+        "rssMb": 226,
+        "heapUsedMb": 47,
+        "cpuMs": 1183
+      },
+      {
+        "s": 29,
+        "rssMb": 226,
+        "heapUsedMb": 54,
+        "cpuMs": 1199
+      },
+      {
+        "s": 30,
+        "rssMb": 226,
+        "heapUsedMb": 74,
+        "cpuMs": 1187
+      },
+      {
+        "s": 31,
+        "rssMb": 226,
+        "heapUsedMb": 84,
+        "cpuMs": 1179
+      },
+      {
+        "s": 32,
+        "rssMb": 226,
+        "heapUsedMb": 48,
+        "cpuMs": 1194
+      },
+      {
+        "s": 33,
+        "rssMb": 226,
+        "heapUsedMb": 58,
+        "cpuMs": 1199
+      },
+      {
+        "s": 34,
+        "rssMb": 227,
+        "heapUsedMb": 73,
+        "cpuMs": 1187
+      },
+      {
+        "s": 35,
+        "rssMb": 224,
+        "heapUsedMb": 82,
+        "cpuMs": 1051
+      },
+      {
+        "s": 36,
+        "rssMb": 224,
+        "heapUsedMb": 54,
+        "cpuMs": 1118
+      },
+      {
+        "s": 37,
+        "rssMb": 225,
+        "heapUsedMb": 61,
+        "cpuMs": 1138
+      },
+      {
+        "s": 38,
+        "rssMb": 225,
+        "heapUsedMb": 44,
+        "cpuMs": 1177
+      },
+      {
+        "s": 39,
+        "rssMb": 226,
+        "heapUsedMb": 31,
+        "cpuMs": 1179
+      },
+      {
+        "s": 40,
+        "rssMb": 226,
+        "heapUsedMb": 54,
+        "cpuMs": 1185
+      },
+      {
+        "s": 41,
+        "rssMb": 226,
+        "heapUsedMb": 113,
+        "cpuMs": 1180
+      },
+      {
+        "s": 42,
+        "rssMb": 226,
+        "heapUsedMb": 62,
+        "cpuMs": 1199
+      },
+      {
+        "s": 43,
+        "rssMb": 226,
+        "heapUsedMb": 64,
+        "cpuMs": 1196
+      },
+      {
+        "s": 44,
+        "rssMb": 226,
+        "heapUsedMb": 94,
+        "cpuMs": 1182
+      },
+      {
+        "s": 45,
+        "rssMb": 226,
+        "heapUsedMb": 68,
+        "cpuMs": 1180
+      },
+      {
+        "s": 46,
+        "rssMb": 226,
+        "heapUsedMb": 48,
+        "cpuMs": 1183
+      },
+      {
+        "s": 47,
+        "rssMb": 225,
+        "heapUsedMb": 60,
+        "cpuMs": 1177
+      },
+      {
+        "s": 48,
+        "rssMb": 225,
+        "heapUsedMb": 81,
+        "cpuMs": 1181
+      },
+      {
+        "s": 49,
+        "rssMb": 226,
+        "heapUsedMb": 60,
+        "cpuMs": 1208
+      },
+      {
+        "s": 50,
+        "rssMb": 226,
+        "heapUsedMb": 51,
+        "cpuMs": 1193
+      },
+      {
+        "s": 51,
+        "rssMb": 226,
+        "heapUsedMb": 105,
+        "cpuMs": 1168
+      },
+      {
+        "s": 52,
+        "rssMb": 227,
+        "heapUsedMb": 69,
+        "cpuMs": 1199
+      },
+      {
+        "s": 53,
+        "rssMb": 227,
+        "heapUsedMb": 70,
+        "cpuMs": 1183
+      },
+      {
+        "s": 54,
+        "rssMb": 227,
+        "heapUsedMb": 61,
+        "cpuMs": 1210
+      },
+      {
+        "s": 55,
+        "rssMb": 227,
+        "heapUsedMb": 55,
+        "cpuMs": 1196
+      },
+      {
+        "s": 56,
+        "rssMb": 227,
+        "heapUsedMb": 23,
+        "cpuMs": 1181
+      },
+      {
+        "s": 57,
+        "rssMb": 227,
+        "heapUsedMb": 100,
+        "cpuMs": 1170
+      },
+      {
+        "s": 58,
+        "rssMb": 227,
+        "heapUsedMb": 80,
+        "cpuMs": 1187
+      },
+      {
+        "s": 59,
+        "rssMb": 227,
+        "heapUsedMb": 53,
+        "cpuMs": 1193
+      },
+      {
+        "s": 60,
+        "rssMb": 227,
+        "heapUsedMb": 89,
+        "cpuMs": 1191
+      }
+    ]
+  },
+  "sql": [
+    {
+      "query": "select s.id, s.subject_id, s.group_id, s.teacher_id, s.starts_at, s.room,\n        s.queue_limit, s.state,\n        coalesce(array_agg(sl.lab_id order by sl.lab_id)\n          filter (where sl.lab_id is not null), '{}') as lab_ids\n      from sessions.sessions s\n      left join sessions.session_labs sl on sl.session_id = s.id\n      where s.id = $1\n      group by s.id\n      order by s.starts_at, s.id",
+      "calls": 337596,
+      "rows": 337596,
+      "total_ms": 7150.9,
+      "mean_ms": 0.021
+    },
+    {
+      "query": "select s.id, s.subject_id, s.group_id, s.teacher_id, s.starts_at, s.room,\n        s.queue_limit, s.state,\n        coalesce(array_agg(sl.lab_id order by sl.lab_id)\n          filter (where sl.lab_id is not null), '{}') as lab_ids\n      from sessions.sessions s\n      left join sessions.session_labs sl on sl.session_id = s.id\n      where s.group_id = $1\n      group by s.id\n      order by s.starts_at, s.id",
+      "calls": 144684,
+      "rows": 1446840,
+      "total_ms": 7094.2,
+      "mean_ms": 0.049
+    },
+    {
+      "query": "select session_id,\n          (count(*) filter (where status = 'waiting'))::int as waiting_count,\n          max(student_id) filter (where status in ('called', 'submitting'))\n            as called_student_id\n        from queue.entries\n        where session_id = any($1::uuid[])\n          and status in ('waiting', 'called', 'submitting')\n        group by session_id",
+      "calls": 144684,
+      "rows": 144684,
+      "total_ms": 1867.2,
+      "mean_ms": 0.013
+    },
+    {
+      "query": "select avg(extract(epoch from finished_at - called_at) * 1000)::float8 as avg\n        from (\n          select called_at, finished_at from queue.entries\n          where session_id = $1 and status in ('passed', 'rework')\n            and called_at is not null and finished_at is not null\n          order by finished_at desc\n          limit $2\n        ) recent",
+      "calls": 241140,
+      "rows": 241140,
+      "total_ms": 1819.8,
+      "mean_ms": 0.008
+    },
+    {
+      "query": "update queue.entries\n        set status = $1, seq = $2,\n          called_at = $3, started_at = $4,\n          finished_at = $5, score = $6\n        where id = $7",
+      "calls": 48225,
+      "rows": 48225,
+      "total_ms": 1515.9,
+      "mean_ms": 0.031
+    },
+    {
+      "query": "insert into queue.entries\n          (id, session_id, teacher_id, student_id, lab_id, status, seq,\n           enqueued_at, called_at, started_at, finished_at, score)\n        values ($1, $2, $3,\n          $4, $5, $6, $7,\n          $8, $9, $10,\n          $11, $12)",
+      "calls": 48228,
+      "rows": 48228,
+      "total_ms": 1480.6,
+      "mean_ms": 0.031
+    },
+    {
+      "query": "select id, name, role, group_id from identity.users where id = $1",
+      "calls": 482277,
+      "rows": 482277,
+      "total_ms": 1338.2,
+      "mean_ms": 0.003
+    },
+    {
+      "query": "select (count(*) + 1)::int as n from queue.entries\n        where session_id = $1 and status = 'waiting' and seq < $2",
+      "calls": 241140,
+      "rows": 241140,
+      "total_ms": 1234.7,
+      "mean_ms": 0.005
+    },
+    {
+      "query": "insert into platform.idempotency_keys (user_id, key, request_hash, created_at)\n        values ($1, $2, $3, $4)\n        on conflict (user_id, key) do nothing\n        returning key",
+      "calls": 96453,
+      "rows": 96453,
+      "total_ms": 1080.2,
+      "mean_ms": 0.011
+    },
+    {
+      "query": "select \"id\",\"session_id\",\"teacher_id\",\"student_id\",\"lab_id\",\"status\",\"seq\",\"enqueued_at\",\"called_at\",\"started_at\",\"finished_at\",\"score\" from queue.entries\n        where session_id = $1 and student_id = $2\n          and status in ('waiting', 'called', 'submitting')",
+      "calls": 289368,
+      "rows": 241140,
+      "total_ms": 920,
+      "mean_ms": 0.003
+    },
+    {
+      "query": "update platform.idempotency_keys\n        set result_status = $1,\n            result_body = $2\n        where user_id = $3 and key = $4",
+      "calls": 96453,
+      "rows": 96453,
+      "total_ms": 854.7,
+      "mean_ms": 0.009
+    },
+    {
+      "query": "select \"id\",\"session_id\",\"teacher_id\",\"student_id\",\"lab_id\",\"status\",\"seq\",\"enqueued_at\",\"called_at\",\"started_at\",\"finished_at\",\"score\" from queue.entries where id = $1",
+      "calls": 96450,
+      "rows": 96450,
+      "total_ms": 424.2,
+      "mean_ms": 0.004
+    },
+    {
+      "query": "select coalesce(max(seq), 0)::int as n from queue.entries\n        where session_id = $1",
+      "calls": 48228,
+      "rows": 48228,
+      "total_ms": 360.6,
+      "mean_ms": 0.007
+    },
+    {
+      "query": "select count(*)::int as n from queue.entries\n        where session_id = $1\n          and status in ('waiting', 'called', 'submitting')",
+      "calls": 48228,
+      "rows": 48228,
+      "total_ms": 183,
+      "mean_ms": 0.004
+    },
+    {
+      "query": "select pg_advisory_xact_lock(hashtextextended($1, 0))",
+      "calls": 96453,
+      "rows": 96453,
+      "total_ms": 128.7,
+      "mean_ms": 0.001
+    }
+  ],
+  "cpu": {
+    "totalMs": 75380,
+    "byGroup": [
+      {
+        "name": "Node.js (вбудоване)",
+        "ms": 30548,
+        "share": 40.5
+      },
+      {
+        "name": "(idle)",
+        "ms": 17401,
+        "share": 23.1
+      },
+      {
+        "name": "postgres",
+        "ms": 15860,
+        "share": 21
+      },
+      {
+        "name": "(program)",
+        "ms": 3917,
+        "share": 5.2
+      },
+      {
+        "name": "застосунок (dist/)",
+        "ms": 3247,
+        "share": 4.3
+      },
+      {
+        "name": "pino",
+        "ms": 1274,
+        "share": 1.7
+      },
+      {
+        "name": "(garbage collector)",
+        "ms": 1220,
+        "share": 1.6
+      },
+      {
+        "name": "fastify",
+        "ms": 690,
+        "share": 0.9
+      },
+      {
+        "name": "fast-json-stringify",
+        "ms": 401,
+        "share": 0.5
+      },
+      {
+        "name": "packages/queue/dist/service.js",
+        "ms": 381,
+        "share": 0.5
+      },
+      {
+        "name": "sonic-boom",
+        "ms": 203,
+        "share": 0.3
+      },
+      {
+        "name": "find-my-way",
+        "ms": 118,
+        "share": 0.2
+      },
+      {
+        "name": "secure-json-parse",
+        "ms": 50,
+        "share": 0.1
+      },
+      {
+        "name": "toad-cache",
+        "ms": 24,
+        "share": 0
+      },
+      {
+        "name": "packages/queue/dist/transitions.js",
+        "ms": 16,
+        "share": 0
+      }
+    ],
+    "topSelf": [
+      {
+        "name": "(idle) :0",
+        "ms": 17401,
+        "share": 23.1
+      },
+      {
+        "name": "writeBuffer :0",
+        "ms": 7782,
+        "share": 10.3
+      },
+      {
+        "name": "(program) :0",
+        "ms": 3917,
+        "share": 5.2
+      },
+      {
+        "name": "(анонімна) :0",
+        "ms": 3414,
+        "share": 4.5
+      },
+      {
+        "name": "writeUtf8String :0",
+        "ms": 3025,
+        "share": 4
+      },
+      {
+        "name": "build node_modules/postgres/src/connection.js:224",
+        "ms": 2975,
+        "share": 3.9
+      },
+      {
+        "name": "Result node_modules/postgres/src/result.js:2",
+        "ms": 2629,
+        "share": 3.5
+      },
+      {
+        "name": "nextTick node:internal/process/task_queues:113",
+        "ms": 2222,
+        "share": 2.9
+      },
+      {
+        "name": "utf8Slice :0",
+        "ms": 1357,
+        "share": 1.8
+      },
+      {
+        "name": "runMicrotasks :0",
+        "ms": 1290,
+        "share": 1.7
+      },
+      {
+        "name": "toSession dist/main.js:854",
+        "ms": 1228,
+        "share": 1.6
+      },
+      {
+        "name": "(garbage collector) :0",
+        "ms": 1220,
+        "share": 1.6
+      },
+      {
+        "name": "writeString :0",
+        "ms": 1109,
+        "share": 1.5
+      },
+      {
+        "name": "FastBuffer node:internal/buffer:960",
+        "ms": 1016,
+        "share": 1.3
+      },
+      {
+        "name": "toString node:buffer:918",
+        "ms": 868,
+        "share": 1.2
+      }
+    ]
+  }
+}
