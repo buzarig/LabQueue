@@ -3,3 +3,5 @@
 export * from "./errors.ts";
 export * from "./model.ts";
 export * as transitions from "./transitions.ts";
+export type * from "./ports.ts";
+export { createQueueService, type QueueService } from "./service.ts";

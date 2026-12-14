@@ -1,9 +1,12 @@
 // Публічна точка входу модуля queue — записи черги, позиції, неявки, історія здач (QueueEntry, NoShow).
 // Межі й дані — docs/specs/lab1-foundation/architecture.md, «Модулі»; шари — ADR-0031.
+// Домен — бібліотека @labqueue/queue (ADR-0048); тут composition root
+// (ADR-0049): адаптер сховища, API інших модулів і ресурси platform.
+import { randomUUID } from "node:crypto";
+import { createQueueService } from "@labqueue/queue";
 import { createQueueRepoMemory } from "./repo-memory.js";
 import { createQueueRepoPg } from "./repo-pg.js";
 import { registerQueueRoutes } from "./routes.js";
-import { createQueueService } from "./service.js";
 
 /**
  * Модуль queue. Ресурси й API інших модулів передає main.js (ADR-0030).
@@ -36,6 +39,7 @@ export function createQueueModule({
     catalog,
     unitOfWork,
     clock,
+    ids: { newId: randomUUID },
     log,
   });
   return {

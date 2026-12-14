@@ -10,7 +10,7 @@ const isActive = (status) =>
 
 /**
  * @param {{ store: import("../../platform/memory.js").MemoryStore }} deps
- * @returns {import("./repo.js").QueueRepo}
+ * @returns {import("@labqueue/queue").QueueRepo}
  */
 export function createQueueRepoMemory({ store }) {
   /** @type {ReturnType<typeof store.table<Entry>>} */

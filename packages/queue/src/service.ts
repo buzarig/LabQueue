@@ -1,10 +1,10 @@
-// Сервіс queue (ADR-0031): записи черги, виклик, прийом, результат, неявки,
+// Сервіс queue (ADR-0031, ADR-0048): записи черги, виклик, прийом, результат, неявки,
 // завершення заняття, стан черг, позиція, вихід, історія (architecture.md,
 // S4–S13; інваріанти I1–I11). Кожна змінювальна команда
 // — один unitOfWork під блокуванням за викладачем заняття (ADR-0022);
 // доменні відмови — всередині, щоб ключ ідемпотентності зберіг і їх (ADR-0035).
-// Переходи статусів запису — transitions з @labqueue/queue (ADR-0037, ADR-0048).
-import { randomUUID } from "node:crypto";
+// Переходи статусів запису — transitions.ts (ADR-0037). Усі залежності —
+// порти з ports.ts через параметр фабрики (ADR-0049).
 import {
   alreadyInQueue,
   droppedFromSession,
@@ -19,26 +19,16 @@ import {
   queueLimitReached,
   sessionNotFound,
   teacherBusy,
-  transitions,
-} from "@labqueue/queue";
-
-/** @typedef {import("@labqueue/queue").Entry} Entry */
+} from "./errors.ts";
+import type { Entry, HistoryItem, Result } from "./model.ts";
+import type { QueueDeps, QueueSession } from "./ports.ts";
+import * as transitions from "./transitions.ts";
 
 /** Орієнтовний час: останні 5 здач заняття, без них — 10 хв (sf-19 лаби 1). */
 const ETA_SAMPLE = 5;
 const ETA_DEFAULT_MINUTES = 10;
 
-/**
- * @param {{
- *   repo: import("./repo.js").QueueRepo,
- *   identity: import("../identity/index.js").IdentityApi,
- *   sessions: import("../sessions/index.js").SessionsApi,
- *   catalog: import("../catalog/index.js").CatalogApi,
- *   unitOfWork: import("../../platform/unit-of-work.js").UnitOfWork,
- *   clock: { now: () => Date },
- *   log: { info: (fields: object, msg: string) => void },
- * }} deps
- */
+/** Сервіс черги S4–S13 на переданих залежностях (ADR-0049). */
 export function createQueueService({
   repo,
   identity,
@@ -46,15 +36,13 @@ export function createQueueService({
   catalog,
   unitOfWork,
   clock,
+  ids,
   log,
-}) {
+}: QueueDeps) {
   const now = () => clock.now().toISOString();
 
-  /**
-   * Заняття, яким керує поточний викладач: 404 → 403 (data.md).
-   * @param {string} sessionId
-   */
-  async function ownedSession(sessionId) {
+  /** Заняття, яким керує поточний викладач: 404 → 403 (data.md). */
+  async function ownedSession(sessionId: string): Promise<QueueSession> {
     const session = await sessions.getById(sessionId);
     if (!session) throw sessionNotFound();
     const teacher = identity.requireRole("teacher");
@@ -66,23 +54,18 @@ export function createQueueService({
    * Запис, яким керує поточний викладач, під блокуванням за ним; після
    * блокування читається ще раз. Ключ блокування — з самого запису (ADR-0029).
    * Стан перевіряє перехід із transitions.
-   * @param {string} entryId
-   * @returns {Promise<Entry>}
    */
-  async function ownedEntryLocked(entryId) {
+  async function ownedEntryLocked(entryId: string): Promise<Entry> {
     const entry = await repo.findEntry(entryId);
     if (!entry) throw entryNotFound();
     const teacher = identity.requireRole("teacher");
     if (entry.teacherId !== teacher.id) throw notSessionOwner();
     await repo.lockTeacher(entry.teacherId);
-    return /** @type {Entry} */ (await repo.findEntry(entryId));
+    return (await repo.findEntry(entryId)) as Entry;
   }
 
-  /**
-   * Заняття групи поточного студента: 404 → 403 (I6, I11).
-   * @param {string} sessionId
-   */
-  async function sessionOfMyGroup(sessionId) {
+  /** Заняття групи поточного студента: 404 → 403 (I6, I11). */
+  async function sessionOfMyGroup(sessionId: string) {
     const session = await sessions.getById(sessionId);
     if (!session) throw sessionNotFound();
     const student = identity.requireRole("student");
@@ -90,11 +73,7 @@ export function createQueueService({
     return { session, student };
   }
 
-  /**
-   * @param {Entry} entry
-   * @param {Partial<Entry>} change
-   */
-  async function save(entry, change) {
+  async function save(entry: Entry, change: Partial<Entry>): Promise<Entry> {
     const updated = { ...entry, ...change };
     await repo.updateEntry(updated);
     return updated;
@@ -104,15 +83,12 @@ export function createQueueService({
     /**
      * S4. Завершити заняття (ADR-0005): лише з closed і без submitting (I10,
      * sf-18); waiting і called → missed; заняття → finished. Одна транзакція.
-     * @param {string} sessionId
      */
-    finish(sessionId) {
+    finish(sessionId: string) {
       return unitOfWork(async () => {
         const known = await ownedSession(sessionId);
         await repo.lockTeacher(known.teacherId);
-        const session = /** @type {typeof known} */ (
-          await sessions.getById(sessionId)
-        );
+        const session = (await sessions.getById(sessionId)) as QueueSession;
         transitions.assertFinishable(session.state);
         transitions.assertNoSubmitting(await repo.hasSubmitting(sessionId));
         const missedCount = await repo.missActive(
@@ -131,9 +107,7 @@ export function createQueueService({
      */
     async listForStudent() {
       const student = identity.requireRole("student");
-      const list = await sessions.getByGroup(
-        /** @type {string} */ (student.groupId),
-      );
+      const list = await sessions.getByGroup(student.groupId as string);
       const summaries = new Map(
         (await repo.summaries(list.map((s) => s.id))).map((s) => [
           s.sessionId,
@@ -154,9 +128,8 @@ export function createQueueService({
      * S11. Своя позиція й орієнтовний час: позиція — ранг серед waiting за
      * seq (ADR-0001); час = позиція × середня тривалість останніх 5 здач
      * (від виклику до результату), без них — позиція × 10 хв.
-     * @param {string} sessionId
      */
-    async myPosition(sessionId) {
+    async myPosition(sessionId: string) {
       const { student } = await sessionOfMyGroup(sessionId);
       const entry = await repo.activeOfStudent(sessionId, student.id);
       if (!entry) throw noActiveEntry();
@@ -175,16 +148,15 @@ export function createQueueService({
     /**
      * S12. Студент виходить зі свого запису, лише з waiting (sf-13).
      * Лічильник неявок не змінюється.
-     * @param {string} entryId
      */
-    leave(entryId) {
+    leave(entryId: string): Promise<Entry> {
       return unitOfWork(async () => {
         const entry = await repo.findEntry(entryId);
         if (!entry) throw entryNotFound();
         const student = identity.requireRole("student");
         if (entry.studentId !== student.id) throw notEntryOwner();
         await repo.lockTeacher(entry.teacherId);
-        const fresh = /** @type {Entry} */ (await repo.findEntry(entryId));
+        const fresh = (await repo.findEntry(entryId)) as Entry;
         return save(fresh, transitions.leave(fresh, now()));
       });
     },
@@ -192,9 +164,8 @@ export function createQueueService({
     /**
      * S13. Історія здач студента (passed, rework). Заняття, предмети й лаби —
      * пакетно, по одному виклику на довідник (ADR-0004, К16).
-     * @returns {Promise<import("@labqueue/queue").HistoryItem[]>}
      */
-    async history() {
+    async history(): Promise<HistoryItem[]> {
       const student = identity.requireRole("student");
       const done = await repo.historyOf(student.id);
       const sessionList = await sessions.getByIds(done.map((e) => e.sessionId));
@@ -206,9 +177,7 @@ export function createQueueService({
       const subjectById = new Map(subjects.map((s) => [s.id, s]));
       const labById = new Map(labs.map((l) => [l.id, l]));
       return done.map((entry) => {
-        const session = /** @type {import("../sessions/model.js").Session} */ (
-          sessionById.get(entry.sessionId)
-        );
+        const session = sessionById.get(entry.sessionId) as QueueSession;
         const subject = subjectById.get(session.subjectId);
         const lab = labById.get(entry.labId);
         return {
@@ -220,29 +189,24 @@ export function createQueueService({
           labId: entry.labId,
           labNumber: lab?.number ?? 0,
           labTitle: lab?.title ?? entry.labId,
-          status: /** @type {"passed" | "rework"} */ (entry.status),
+          status: entry.status as "passed" | "rework",
           score: entry.score,
-          finishedAt: /** @type {string} */ (entry.finishedAt),
+          finishedAt: entry.finishedAt as string,
         };
       });
     },
 
     /**
      * S10. Студент стає в чергу в кінець (I6 разом з I1, I2; I3 через seq).
-     * @param {string} sessionId
-     * @param {string} labId
-     * @returns {Promise<Entry>}
      */
-    enqueue(sessionId, labId) {
+    enqueue(sessionId: string, labId: string): Promise<Entry> {
       return unitOfWork(async () => {
         const known = await sessions.getById(sessionId);
         if (!known) throw sessionNotFound();
         const student = identity.requireRole("student");
         if (student.groupId !== known.groupId) throw notInGroup();
         await repo.lockTeacher(known.teacherId);
-        const session = /** @type {typeof known} */ (
-          await sessions.getById(sessionId)
-        );
+        const session = (await sessions.getById(sessionId)) as QueueSession;
         if (session.state !== "open") throw enrollmentClosed();
         if (!session.labIds.includes(labId)) throw labNotAccepted();
         if (
@@ -256,9 +220,8 @@ export function createQueueService({
         if ((await repo.countActive(sessionId)) >= session.queueLimit) {
           throw queueLimitReached();
         }
-        /** @type {Entry} */
-        const entry = {
-          id: randomUUID(),
+        const entry: Entry = {
+          id: ids.newId(),
           sessionId,
           teacherId: session.teacherId,
           studentId: student.id,
@@ -284,9 +247,8 @@ export function createQueueService({
     /**
      * S5. Викликати першого за seq. I4: у викладача немає called/submitting
      * на жодному його занятті.
-     * @param {string} sessionId
      */
-    callNext(sessionId) {
+    callNext(sessionId: string): Promise<Entry> {
       return unitOfWork(async () => {
         const session = await ownedSession(sessionId);
         await repo.lockTeacher(session.teacherId);
@@ -299,9 +261,8 @@ export function createQueueService({
 
     /**
      * S6. Почати прийом: called → submitting (sf-17).
-     * @param {string} entryId
      */
-    start(entryId) {
+    start(entryId: string): Promise<Entry> {
       return unitOfWork(async () => {
         const entry = await ownedEntryLocked(entryId);
         return save(entry, transitions.start(entry, now()));
@@ -310,10 +271,8 @@ export function createQueueService({
 
     /**
      * S7. Результат: submitting → passed (бал 0–100) | rework (без балу), I9.
-     * @param {string} entryId
-     * @param {import("@labqueue/queue").Result} input
      */
-    result(entryId, input) {
+    result(entryId: string, input: Result): Promise<Entry> {
       return unitOfWork(async () => {
         const entry = await ownedEntryLocked(entryId);
         return save(entry, transitions.result(entry, input, now()));
@@ -323,10 +282,8 @@ export function createQueueService({
     /**
      * S8. Неявка лише з called (sf-8): перша — у кінець черги, друга — «вибув».
      * Лічильник — на пару (студент, заняття), не на запис (ADR-0003).
-     * @param {string} entryId
-     * @returns {Promise<{ entry: Entry, noShowCount: number }>}
      */
-    noShow(entryId) {
+    noShow(entryId: string): Promise<{ entry: Entry; noShowCount: number }> {
       return unitOfWork(async () => {
         const entry = await ownedEntryLocked(entryId);
         transitions.assertNoShow(entry);
@@ -346,4 +303,4 @@ export function createQueueService({
   };
 }
 
-/** @typedef {ReturnType<typeof createQueueService>} QueueService */
+export type QueueService = ReturnType<typeof createQueueService>;

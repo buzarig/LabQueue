@@ -31,7 +31,7 @@ const COLUMNS = `id, session_id, teacher_id, student_id, lab_id, status, seq,
 
 /**
  * @param {{ db: import("../../platform/db/index.js").DbAccess }} deps
- * @returns {import("./repo.js").QueueRepo}
+ * @returns {import("@labqueue/queue").QueueRepo}
  */
 export function createQueueRepoPg({ db }) {
   const sql = () => db.read();
