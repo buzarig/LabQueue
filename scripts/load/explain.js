@@ -27,6 +27,20 @@ const PARAMS = [
       ).map((r) => r.id),
     ],
   },
+  {
+    // S9: заняття групи (findByGroup)
+    match: /from sessions\.sessions s[\s\S]*where s\.group_id = \$1/,
+    params: async () => ["lg-01"],
+  },
+  {
+    // S10, S11: заняття за id (findById)
+    match: /from sessions\.sessions s[\s\S]*where s\.id = \$1/,
+    params: async (sql) => [
+      (
+        await sql`select id from sessions.sessions where group_id = 'lg-01' and state = 'open'`
+      )[0].id,
+    ],
+  },
 ];
 
 /** @type {{ sha: string, sql: { query: string, calls: number, total_ms: number, mean_ms: number, rows: number }[] }} */
@@ -86,7 +100,7 @@ sha (profile.json): ${profile.sha}
 викликів: ${top.calls}, сумарно: ${top.total_ms} мс, у середньому: ${top.mean_ms} мс, рядків: ${top.rows}
 ${top.query}
 
-Параметри: $1 — id 10 занять групи lg-01.
+Параметри — типові значення з набору для групи lg-01 (PARAMS у scripts/load/explain.js).
 
 ## 1. Стан після make profile (набір + записи від навантаження)
 ${counts(afterLoad.counts)}
