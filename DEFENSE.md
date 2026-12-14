@@ -18,4 +18,4 @@
 
 `make load` відтворює навантаження, `make profile` записує CPU-профіль, RAM і статистику SQL. [Звіт make verify](reports/lab5/verify.txt) зібрано на вершині гілки `808594b`. На момент прогону робоче дерево було чисте за винятком звітів. Для локальної сторінки медіани трьох запусків Lighthouse mobile склали LCP 751 мс, CLS 0 і TBT 0 мс. На staging перевіряв читання на версії до виправлення: `/version` повернув `213acc3`, усі 15 запитів S9 отримали 200. [Lighthouse](reports/lab5/lighthouse/summary.json), [staging](reports/lab5/staging.txt)
 
-**Здача:** PR гілки `perf-library` (додати посилання після відкриття).
+**Здача:** [PR #20](https://github.com/buzarig/LabQueue/pull/20)
