@@ -34,6 +34,9 @@ withSandbox(({ tmp, repo }) => {
   must("git", ["checkout", "--quiet", "--", "."], repo);
   must("git", ["clean", "--quiet", "-fd", "tests"], repo);
   must("git", ["checkout", "--quiet", head], repo);
+  // З лаби 5 застосунок імпортує зібраний @labqueue/queue (ADR-0048), а
+  // npm ci його не збирає.
+  must("npm", ["run", "--silent", "build", "-w", "@labqueue/queue"], repo);
   const after = run("node", ["--test", TEST], repo);
 
   if (before.code === 0) {
