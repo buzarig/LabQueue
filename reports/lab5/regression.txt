@@ -1,5 +1,5 @@
 # К11 лаби 5: регресійна перевірка вузького місця S9 (summaries)
-# Відтворення: make report-regression, вихідний коміт 6cfaaa2e2e8e140e91fb958ea2a1a91b697b5f01
+# Відтворення: make report-regression, вихідний коміт 808594b488313954249347f58b78fa065dd03ecb
 
 ## До виправлення: код базової лінії 6ef27c8d9e4709f60e0884ade22e9bcabb1ef504 + тест із HEAD
 # Команда: node --test tests/db/summaries-rows.test.js
@@ -28,7 +28,7 @@ test at tests/db/summaries-rows.test.js:93:1
     diff: 'simple'
   }
 
-## Після виправлення: HEAD 6cfaaa2e2e8e140e91fb958ea2a1a91b697b5f01
+## Після виправлення: HEAD 808594b488313954249347f58b78fa065dd03ecb
 # Команда: node --test tests/db/summaries-rows.test.js
 # Код виходу: 0 (очікувано 0)
 

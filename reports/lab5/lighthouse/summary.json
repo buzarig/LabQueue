@@ -1,10 +1,10 @@
 {
-  "sha": "c8024314edd145efdcdd6534913c4891f38a7732",
+  "sha": "808594b488313954249347f58b78fa065dd03ecb",
   "url": "http://localhost:3107/?user=s-1",
   "sessionsOnPage": 2,
   "lighthouse": "13.8.0",
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
-  "benchmarkIndex": 4531.5,
+  "benchmarkIndex": 4644.5,
   "settings": {
     "formFactor": "mobile",
     "throttlingMethod": "simulate",
@@ -31,19 +31,19 @@
   },
   "runs": [
     {
-      "lcpMs": 807,
+      "lcpMs": 823,
       "cls": 0,
       "tbtMs": 0,
-      "fcpMs": 657,
-      "speedIndexMs": 657,
+      "fcpMs": 672,
+      "speedIndexMs": 672,
       "score": 100
     },
     {
       "lcpMs": 751,
       "cls": 0,
       "tbtMs": 0,
-      "fcpMs": 601,
-      "speedIndexMs": 601,
+      "fcpMs": 600,
+      "speedIndexMs": 600,
       "score": 100
     },
     {
@@ -59,8 +59,8 @@
     "lcpMs": 751,
     "cls": 0,
     "tbtMs": 0,
-    "fcpMs": 601,
-    "speedIndexMs": 601,
+    "fcpMs": 600,
+    "speedIndexMs": 600,
     "score": 100
   },
   "problems": [],
