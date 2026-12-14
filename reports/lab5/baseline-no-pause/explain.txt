@@ -1,0 +1,59 @@
+# К8 лаби 5: EXPLAIN (ANALYZE, BUFFERS) запиту з найбільшим сумарним часом
+# Відтворення: make profile && make explain (етап baseline-no-pause: перший прогін без паузи між повторами)
+sha (profile.json): 5a405d9fa3a40c468c5f7043f077cf1bee49ff1e
+
+## Запит (pg_stat_statements за замір make profile)
+викликів: 86427, сумарно: 91650 мс, у середньому: 1.06 мс, рядків: 864270
+select session_id,
+          (count(*) filter (where status = 'waiting'))::int as waiting_count,
+          max(student_id) filter (where status in ('called', 'submitting'))
+            as called_student_id
+        from queue.entries
+        where session_id = any($1::uuid[])
+        group by session_id
+
+Параметри: $1 — id 10 занять групи lg-01.
+
+## 1. Стан після make profile (набір + записи від навантаження)
+  entries: 48520
+  entries_of_group: 4850
+  left_entries: 39503
+  idempotency_keys: 77026
+
+HashAggregate  (cost=1219.37..1220.62 rows=100 width=52) (actual time=0.802..0.803 rows=10 loops=1)
+  Group Key: session_id
+  Batches: 1  Memory Usage: 24kB
+  Buffers: shared hit=817
+  ->  Bitmap Heap Scan on entries  (cost=309.14..1159.72 rows=4772 width=30) (actual time=0.160..0.423 rows=4850 loops=1)
+        Recheck Cond: (session_id = ANY ('{6843e592-28cb-a36a-051e-5c762ef568d6,7f3e5967-4af8-e35c-4587-7109ccd3ab85,aaae3cdd-ee9f-fba0-b873-55042b056278,7e88da7d-7bc5-98e1-e13c-0feb8f39cfe2,405cbcbc-cd4d-41c0-6505-a8d828be4776,abe5c248-57ef-f6b1-c6f8-91c1f93d63f8,bbaed39a-a039-09fb-0e06-3786ec8a6817,c2bac35c-ef66-5372-7b24-822c036c1108,4a06c865-cd52-14d4-b6f7-2c7fb4d8e98d,88b0d88c-4f55-f4a8-472c-4c0b6cee31d1}'::uuid[]))
+        Heap Blocks: exact=730
+        Buffers: shared hit=817
+        ->  Bitmap Index Scan on entries_session_id_seq_key  (cost=0.00..307.92 rows=4772 width=0) (actual time=0.123..0.123 rows=4850 loops=1)
+              Index Cond: (session_id = ANY ('{6843e592-28cb-a36a-051e-5c762ef568d6,7f3e5967-4af8-e35c-4587-7109ccd3ab85,aaae3cdd-ee9f-fba0-b873-55042b056278,7e88da7d-7bc5-98e1-e13c-0feb8f39cfe2,405cbcbc-cd4d-41c0-6505-a8d828be4776,abe5c248-57ef-f6b1-c6f8-91c1f93d63f8,bbaed39a-a039-09fb-0e06-3786ec8a6817,c2bac35c-ef66-5372-7b24-822c036c1108,4a06c865-cd52-14d4-b6f7-2c7fb4d8e98d,88b0d88c-4f55-f4a8-472c-4c0b6cee31d1}'::uuid[]))
+              Buffers: shared hit=87
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.041 ms
+Execution Time: 0.811 ms
+
+## 2. Свіжий набір (критерій 2)
+  entries: 10000
+  entries_of_group: 1000
+  left_entries: 990
+  idempotency_keys: 0
+
+HashAggregate  (cost=241.12..242.38 rows=100 width=52) (actual time=0.147..0.148 rows=10 loops=1)
+  Group Key: session_id
+  Batches: 1  Memory Usage: 24kB
+  Buffers: shared hit=138
+  ->  Bitmap Heap Scan on entries  (cost=50.62..228.62 rows=1000 width=31) (actual time=0.031..0.070 rows=1000 loops=1)
+        Recheck Cond: (session_id = ANY ('{6843e592-28cb-a36a-051e-5c762ef568d6,7f3e5967-4af8-e35c-4587-7109ccd3ab85,aaae3cdd-ee9f-fba0-b873-55042b056278,7e88da7d-7bc5-98e1-e13c-0feb8f39cfe2,405cbcbc-cd4d-41c0-6505-a8d828be4776,abe5c248-57ef-f6b1-c6f8-91c1f93d63f8,bbaed39a-a039-09fb-0e06-3786ec8a6817,c2bac35c-ef66-5372-7b24-822c036c1108,4a06c865-cd52-14d4-b6f7-2c7fb4d8e98d,88b0d88c-4f55-f4a8-472c-4c0b6cee31d1}'::uuid[]))
+        Heap Blocks: exact=114
+        Buffers: shared hit=138
+        ->  Bitmap Index Scan on entries_session_id_status_seq_idx  (cost=0.00..50.35 rows=1000 width=0) (actual time=0.025..0.025 rows=1000 loops=1)
+              Index Cond: (session_id = ANY ('{6843e592-28cb-a36a-051e-5c762ef568d6,7f3e5967-4af8-e35c-4587-7109ccd3ab85,aaae3cdd-ee9f-fba0-b873-55042b056278,7e88da7d-7bc5-98e1-e13c-0feb8f39cfe2,405cbcbc-cd4d-41c0-6505-a8d828be4776,abe5c248-57ef-f6b1-c6f8-91c1f93d63f8,bbaed39a-a039-09fb-0e06-3786ec8a6817,c2bac35c-ef66-5372-7b24-822c036c1108,4a06c865-cd52-14d4-b6f7-2c7fb4d8e98d,88b0d88c-4f55-f4a8-472c-4c0b6cee31d1}'::uuid[]))
+              Buffers: shared hit=24
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.031 ms
+Execution Time: 0.156 ms
