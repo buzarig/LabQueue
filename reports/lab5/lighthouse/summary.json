@@ -1,0 +1,68 @@
+{
+  "sha": "c8024314edd145efdcdd6534913c4891f38a7732",
+  "url": "http://localhost:3107/?user=s-1",
+  "sessionsOnPage": 2,
+  "lighthouse": "13.8.0",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/160.0.0.0 Safari/537.36",
+  "benchmarkIndex": 4531.5,
+  "settings": {
+    "formFactor": "mobile",
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    }
+  },
+  "thresholds": {
+    "lcpMs": 2500,
+    "cls": 0.1,
+    "tbtMs": 200
+  },
+  "runs": [
+    {
+      "lcpMs": 807,
+      "cls": 0,
+      "tbtMs": 0,
+      "fcpMs": 657,
+      "speedIndexMs": 657,
+      "score": 100
+    },
+    {
+      "lcpMs": 751,
+      "cls": 0,
+      "tbtMs": 0,
+      "fcpMs": 601,
+      "speedIndexMs": 601,
+      "score": 100
+    },
+    {
+      "lcpMs": 751,
+      "cls": 0,
+      "tbtMs": 0,
+      "fcpMs": 600,
+      "speedIndexMs": 600,
+      "score": 100
+    }
+  ],
+  "median": {
+    "lcpMs": 751,
+    "cls": 0,
+    "tbtMs": 0,
+    "fcpMs": 601,
+    "speedIndexMs": 601,
+    "score": 100
+  },
+  "problems": [],
+  "verdict": "у межах порогів spec"
+}
