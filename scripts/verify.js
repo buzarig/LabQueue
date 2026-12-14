@@ -69,7 +69,7 @@ const mutation = step("К13–К14 лаби 3: мутації", "make", [
 const ciViolations = step("К13 лаби 4: CI на навмисних порушеннях", "node", [
   "scripts/report-ci-violations.js",
 ]);
-const staging = step("К4–К5 лаби 4: staging", "node", [
+const staging = step("К4–К5 лаби 4, К6 лаби 5: staging", "node", [
   "scripts/report-staging.js",
 ]);
 const queries = step("К16: запити без N+1", "node", [

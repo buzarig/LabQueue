@@ -165,7 +165,8 @@ report-ci-violations: $(DEPS)
 	node scripts/report-ci-violations.js
 
 # CHK-25 (критерії 4, 5, 11 лаби 4): публічний staging відповідає, /version =
-# вершина origin/main із зеленим CI → reports/<лаба>/staging.txt.
+# вершина origin/main із зеленим CI; з лаби 5 (критерій 6) — контрольний S9:
+# 1 з'єднання, 1 запит/с, 15 с → reports/<лаба>/staging.txt.
 report-staging: $(DEPS)
 	node scripts/report-staging.js
 
