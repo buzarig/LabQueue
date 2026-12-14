@@ -138,6 +138,7 @@ export function createQueueRepoPg({ db }) {
             as called_student_id
         from queue.entries
         where session_id = any(${[...new Set(sessionIds)]}::uuid[])
+          and status in ('waiting', 'called', 'submitting')
         group by session_id`;
       return rows.map((row) => ({
         sessionId: row.sessionId,
