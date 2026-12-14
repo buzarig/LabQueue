@@ -46,18 +46,20 @@ LabQueue дає окрему чергу на кожне заняття:
 ```sh
 make test     # усі рівні тестів: БД і міграції, unit, integration, E2E, покриття src/
 make check    # усі перевірки — та сама брама, що в pre-push і CI
-make verify   # make check + звіти в reports/lab4/ + дата й sha (перед здачею)
+make verify   # make check + звіти в reports/lab5/ + дата й sha (перед здачею)
 ```
 
 | Команда | Що робить |
 |---|---|
 | `make check` | формат, лінт, типи, проба JSDoc, межі модулів, `make test`, збірка, smoke-тест, історія комітів, гігієна ([standards/checks.md](standards/checks.md)) |
 | `make test` | БД (`make db-up`, якщо `DATABASE_URL` не задано в середовищі) і міграції → `test-unit` (`node:test` + Vitest для `transitions.js` з порогом c8) → `test-integration` (сценарна сюїта на memory і pg, `tests/db`) → `test-e2e` (зібраний `dist/` на PostgreSQL через HTTP) → звіт покриття `src/` (c8) |
-| `make verify` | `make check` + відтворення відмов hook-ів і порушень меж у тимчасовому клоні + звіти тестів, покриття й мутацій + PR з навмисними порушеннями CI (CHK-24) і staging (CHK-25) → `reports/lab4/`, підсумок — `reports/lab4/verify.txt` (звіти попередніх лаб — `reports/lab1/`–`reports/lab4/`) |
-| `make report-scenarios` | лише звіт сценарної сюїти на статиці → `reports/lab4/scenarios-memory.txt` (К9 лаби 2) |
-| `make report-scenarios-pg`, `make report-failures`, `make report-queries` | звіти етапу БД лаби 2: сюїта на PostgreSQL (К10), збої (К14), запити без N+1 (К16) → `reports/lab4/` |
-| `make report-unit`, `make report-db`, `make report-e2e`, `make report-coverage` | звіти лаби 3 (критерій 18): unit, інтеграційні на PostgreSQL, E2E, покриття `src/` і `transitions.js` → `reports/lab4/` |
-| `make mutation` (`make test-mutation`) | мутаційне тестування `transitions.js` (Stryker + Vitest) і звіт із класифікацією вижилих → `reports/lab4/mutation.txt`; HTML Stryker — `coverage/mutation/mutation.html`. Не входить у `make check` |
+| `make verify` | `make check` + відтворення відмов hook-ів і порушень меж у тимчасовому клоні + звіти тестів, покриття й мутацій + PR з навмисними порушеннями CI (CHK-24) і staging (CHK-25) → `reports/lab5/`, підсумок — `reports/lab5/verify.txt` (звіти попередніх лаб — `reports/lab1/`–`reports/lab5/`) |
+| `make report-scenarios` | лише звіт сценарної сюїти на статиці → `reports/lab5/scenarios-memory.txt` (К9 лаби 2) |
+| `make report-scenarios-pg`, `make report-failures`, `make report-queries` | звіти етапу БД лаби 2: сюїта на PostgreSQL (К10), збої (К14), запити без N+1 (К16) → `reports/lab5/` |
+| `make report-unit`, `make report-db`, `make report-e2e`, `make report-coverage` | звіти лаби 3 (критерій 18): unit, інтеграційні на PostgreSQL, E2E, покриття `src/` і `transitions.js` → `reports/lab5/` |
+| `make mutation` (`make test-mutation`) | мутаційне тестування `transitions.js` (Stryker + Vitest) і звіт із класифікацією вижилих → `reports/lab5/mutation.txt`; HTML Stryker — `coverage/mutation/mutation.html`. Не входить у `make check` |
+| `make load` | лаба 5: суміш S11/S9/S10/S12 (autocannon, 10 з'єднань, розігрів 15 с, замір 60 с, 5 повторів; `LOAD_REPEATS` — інша кількість) на окремій БД `labqueue_load` і зібраному `dist/` → `reports/lab5/load.json`: стенд, `/version`, набір, RPS, помилки, p50/p95/p99 за сценаріями, медіана й розкид ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md), [ADR-0047](docs/adr/0047-stend-navantazhennia.md)). Не входить у `make check` |
+| `make profile` | та сама суміш, один повтор під `node --cpu-prof`: CPU за групами й функціями, RSS і heapUsed щосекунди, час SQL з `pg_stat_statements` → `reports/lab5/profile.json`, `reports/lab5/app.cpuprofile` (Chrome DevTools → Performance) |
 | `make build` і `node --env-file=.env dist/main.js` | запуск застосунку на PostgreSQL (`STORAGE=pg` типово, `DATABASE_URL`); `STORAGE=memory` — статика без БД. Без БД застосунок не стартує (код 1). Технічні маршрути: `GET /health`, `GET /ready`, `GET /version`; порт — `PORT`, за замовчуванням 3000; адреса — `HOST`, за замовчуванням `localhost` (у контейнері `::`, ADR-0043) |
 
 Git-hooks ставляться під час `npm install`:
@@ -157,3 +159,5 @@ Railway сам збирає образ із [Dockerfile](Dockerfile); у GitHub 
 | `c8` | dev | покриття V8: звіт по `src/` і поріг гілок для `transitions.js` у `make test` ([ADR-0039](docs/adr/0039-c8-pokryttia.md)) |
 | `@stryker-mutator/core` | dev | мутаційне тестування `transitions.js`, `make mutation` ([ADR-0040](docs/adr/0040-stryker-mutatsii-transitions.md)) |
 | `@stryker-mutator/vitest-runner` | dev | раннер Vitest для Stryker: покриття мутантів на тест ([ADR-0040](docs/adr/0040-stryker-mutatsii-transitions.md)) |
+| `autocannon` | dev | навантаження `make load` і `make profile`: суміш сценаріїв, затримка кожної відповіді ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md)) |
+| `@types/autocannon` | dev | типи autocannon для `tsc --checkJs` у `scripts/load/` ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md)) |

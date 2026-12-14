@@ -1,5 +1,5 @@
 # Єдиний інтерфейс команд (ADR-0014). Склад цілей — standards/checks.md.
-.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging
+.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging load profile
 
 # Маркер встановлених пакетів: npm ci, якщо node_modules відсутній або
 # package-lock.json новіший за нього (sf-4).
@@ -161,6 +161,18 @@ report-ci-violations: $(DEPS)
 # вершина origin/main із зеленим CI → reports/<лаба>/staging.txt.
 report-staging: $(DEPS)
 	node scripts/report-staging.js
+
+# Лаба 5 (spec, критерії 1–5 і 7; ADR-0046, ADR-0047): суміш S11/S9/S10/S12 на
+# окремій БД labqueue_load і зібраному dist/ → reports/<лаба>/load.json;
+# профіль CPU, RAM і SQL → reports/<лаба>/profile.json, app.cpuprofile.
+# Не входять у make check: повний make load триває ~10 хв.
+load: build
+	node scripts/db.js up
+	node scripts/load/run.js
+
+profile: build
+	node scripts/db.js up
+	node scripts/load/profile.js
 
 # Локальний кластер PostgreSQL 17 у .pgdata/ на 127.0.0.1:55432 (ADR-0033).
 # Роль, пароль і БД — з DATABASE_URL у .env. db-destroy видаляє всі дані.
