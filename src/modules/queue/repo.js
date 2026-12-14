@@ -2,8 +2,8 @@
 // Кожна функція — один запит у PostgreSQL (data.md, «Запити сценаріїв»).
 
 /**
- * @typedef {import("./model.js").Entry} Entry
- * @typedef {import("./model.js").EntryStatus} EntryStatus
+ * @typedef {import("@labqueue/queue").Entry} Entry
+ * @typedef {import("@labqueue/queue").EntryStatus} EntryStatus
  * @typedef {{
  *   lockTeacher: (teacherId: string) => Promise<void>,
  *   findEntry: (id: string) => Promise<Entry | undefined>,
@@ -18,7 +18,7 @@
  *   addNoShow: (sessionId: string, studentId: string) => Promise<number>,
  *   hasSubmitting: (sessionId: string) => Promise<boolean>,
  *   missActive: (sessionId: string, statuses: readonly EntryStatus[], at: string) => Promise<number>,
- *   summaries: (sessionIds: string[]) => Promise<import("./model.js").QueueSummary[]>,
+ *   summaries: (sessionIds: string[]) => Promise<import("@labqueue/queue").QueueSummary[]>,
  *   rankOf: (sessionId: string, seq: number) => Promise<number>,
  *   averageDurationMs: (sessionId: string, limit: number) => Promise<number | null>,
  *   historyOf: (studentId: string) => Promise<Entry[]>,

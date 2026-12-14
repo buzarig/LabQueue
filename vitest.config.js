@@ -1,4 +1,4 @@
-// Vitest — лише для тестів transitions.js, які мутує Stryker (ADR-0038).
+// Vitest — лише для тестів transitions.ts, які мутує Stryker (ADR-0038).
 // Решта тестів — node:test у tests/unit/ (ADR-0010).
 import { defineConfig } from "vitest/config";
 

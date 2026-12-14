@@ -3,7 +3,7 @@
 // S4–S13; інваріанти I1–I11). Кожна змінювальна команда
 // — один unitOfWork під блокуванням за викладачем заняття (ADR-0022);
 // доменні відмови — всередині, щоб ключ ідемпотентності зберіг і їх (ADR-0035).
-// Переходи статусів запису — у transitions.js (ADR-0037).
+// Переходи статусів запису — transitions з @labqueue/queue (ADR-0037, ADR-0048).
 import { randomUUID } from "node:crypto";
 import {
   alreadyInQueue,
@@ -19,10 +19,10 @@ import {
   queueLimitReached,
   sessionNotFound,
   teacherBusy,
-} from "./errors.js";
-import * as transitions from "./transitions.js";
+  transitions,
+} from "@labqueue/queue";
 
-/** @typedef {import("./model.js").Entry} Entry */
+/** @typedef {import("@labqueue/queue").Entry} Entry */
 
 /** Орієнтовний час: останні 5 здач заняття, без них — 10 хв (sf-19 лаби 1). */
 const ETA_SAMPLE = 5;
@@ -65,7 +65,7 @@ export function createQueueService({
   /**
    * Запис, яким керує поточний викладач, під блокуванням за ним; після
    * блокування читається ще раз. Ключ блокування — з самого запису (ADR-0029).
-   * Стан перевіряє перехід із transitions.js.
+   * Стан перевіряє перехід із transitions.
    * @param {string} entryId
    * @returns {Promise<Entry>}
    */
@@ -192,7 +192,7 @@ export function createQueueService({
     /**
      * S13. Історія здач студента (passed, rework). Заняття, предмети й лаби —
      * пакетно, по одному виклику на довідник (ADR-0004, К16).
-     * @returns {Promise<import("./model.js").HistoryItem[]>}
+     * @returns {Promise<import("@labqueue/queue").HistoryItem[]>}
      */
     async history() {
       const student = identity.requireRole("student");
@@ -311,7 +311,7 @@ export function createQueueService({
     /**
      * S7. Результат: submitting → passed (бал 0–100) | rework (без балу), I9.
      * @param {string} entryId
-     * @param {import("./model.js").Result} input
+     * @param {import("@labqueue/queue").Result} input
      */
     result(entryId, input) {
       return unitOfWork(async () => {

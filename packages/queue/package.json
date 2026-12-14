@@ -1,0 +1,22 @@
+{
+  "name": "@labqueue/queue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Домен черги LabQueue: машина станів, сценарії S4–S13 і контракти залежностей (ADR-0048, ADR-0049)",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

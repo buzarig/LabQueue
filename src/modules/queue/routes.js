@@ -215,7 +215,7 @@ export function registerQueueRoutes(app, { service }) {
     async (request) =>
       service.result(
         idOf(request),
-        /** @type {import("./model.js").Result} */ (request.body),
+        /** @type {import("@labqueue/queue").Result} */ (request.body),
       ),
   );
 

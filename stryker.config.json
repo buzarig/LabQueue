@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "mutate": ["src/modules/queue/transitions.js"],
+  "mutate": ["packages/queue/src/transitions.ts"],
   "coverageAnalysis": "perTest",
   "tsconfigFile": "no-tsconfig.json",
   "ignorePatterns": [".pgdata", "dist", "reports", "coverage"],

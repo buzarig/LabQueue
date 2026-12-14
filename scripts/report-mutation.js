@@ -1,4 +1,4 @@
-// Звіт мутаційного тестування transitions.js (spec лаби 3, критерії 13–14;
+// Звіт мутаційного тестування transitions.ts (spec лаби 3, критерії 13–14;
 // ADR-0040). Бере JSON-звіт Stryker і класифікацію вижилих з
 // tests/vitest/transitions.survivors.json, пише reports/<лаба>/mutation.txt.
 // Падає, якщо вижилий мутант не класифікований або класифікація описує
@@ -77,7 +77,7 @@ const score = valid === 0 ? 0 : (100 * killed) / valid;
 
 const sha = must("git", ["rev-parse", "HEAD"], root).trim();
 const lines = [
-  "# К13–К14 лаби 3: мутаційне тестування transitions.js (Stryker + Vitest)",
+  "# К13–К14 лаби 3: мутаційне тестування transitions.ts (Stryker + Vitest)",
   `# Відтворення: make mutation, вихідний коміт ${sha}`,
   `# Файли: ${files.map(([f]) => f).join(", ")}`,
   `# Класифікація вижилих: ${SURVIVORS}`,

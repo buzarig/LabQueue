@@ -3,11 +3,18 @@
 
 # Маркер встановлених пакетів: npm ci, якщо node_modules відсутній або
 # package-lock.json новіший за нього (sf-4).
-DEPS := node_modules/.package-lock.json
+NPM := node_modules/.package-lock.json
+# Бібліотека @labqueue/queue (ADR-0048): застосунок імпортує її зібраний
+# dist/, тож вона збирається перед типами, тестами й збіркою.
+LIB := packages/queue/dist/index.js
+DEPS := $(NPM) $(LIB)
 
-$(DEPS): package-lock.json
+$(NPM): package-lock.json
 	npm ci
 	@mkdir -p node_modules && touch $@
+
+$(LIB): $(NPM) $(wildcard packages/queue/src/*.ts) packages/queue/tsconfig.json packages/queue/package.json
+	npm run --silent build -w @labqueue/queue
 
 # Покриття src/ (ADR-0039): unit- та інтеграційні прогони пишуть дані V8 в одну
 # теку, ціль coverage зводить їх в один звіт. Порогу тут немає.
@@ -41,7 +48,7 @@ boundaries: $(DEPS)
 	npm run --silent boundaries
 
 # CHK-14: юніт-тести src/ (node:test, ADR-0010). CHK-19: Vitest-тести
-# transitions.js під c8 — нижче 80 % гілок чи функцій ціль падає (ADR-0038,
+# transitions.ts під c8 — нижче 80 % гілок чи функцій ціль падає (ADR-0038,
 # ADR-0039, sf-1 лаби 3).
 test-unit: $(DEPS)
 	$(C8_SRC) npm run --silent test
@@ -107,7 +114,7 @@ commits: $(DEPS)
 hygiene: $(DEPS)
 	npm run --silent hygiene
 
-# CHK-20: мутаційне тестування transitions.js (Stryker + Vitest, ADR-0040) і
+# CHK-20: мутаційне тестування transitions.ts (Stryker + Vitest, ADR-0040) і
 # звіт із класифікацією вижилих → reports/<лаба>/mutation.txt. Не входить у
 # check: запускається окремо (spec лаби 3, критерій 13).
 mutation: $(DEPS)
@@ -138,7 +145,7 @@ report-queries: $(DEPS)
 	node --env-file-if-exists=.env scripts/report-queries.js
 
 # Звіти лаби 3 (критерій 18) → reports/<лаба>/: unit (К4–К6), integration на
-# PostgreSQL (К7–К8), E2E (К9–К10), покриття src/ і transitions.js (К11–К12).
+# PostgreSQL (К7–К8), E2E (К9–К10), покриття src/ і transitions.ts (К11–К12).
 # Мутації (К13–К14) — make mutation. Усе разом — make verify.
 report-unit: $(DEPS)
 	node scripts/report-tests.js unit

@@ -7,9 +7,12 @@
   "engines": {
     "node": ">=24 <25"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "format:check": "prettier --check \"**/*.{js,mjs,cjs,json,yml,yaml}\" \"!package-lock.json\"",
-    "format": "prettier --write \"**/*.{js,mjs,cjs,json,yml,yaml}\" \"!package-lock.json\"",
+    "format:check": "prettier --check \"**/*.{js,mjs,cjs,ts,json,yml,yaml}\" \"!package-lock.json\"",
+    "format": "prettier --write \"**/*.{js,mjs,cjs,ts,json,yml,yaml}\" \"!package-lock.json\"",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "boundaries": "depcruise src --config .dependency-cruiser.cjs",
@@ -17,7 +20,7 @@
     "smoke": "node --test \"tests/smoke/*.test.js\"",
     "test": "node --test \"tests/unit/**/*.test.js\"",
     "mutation": "stryker run",
-    "test:transitions": "c8 --include src/modules/queue/transitions.js --check-coverage --branches 80 --functions 80 --lines 0 --reporter text --report-dir coverage/transitions vitest run",
+    "test:transitions": "c8 --include packages/queue/src/transitions.ts --check-coverage --branches 80 --functions 80 --lines 0 --reporter text --report-dir coverage/transitions vitest run",
     "scenarios": "node --env-file-if-exists=.env --test --test-timeout=60000 \"tests/scenarios/**/*.test.js\"",
     "test:e2e": "node --env-file-if-exists=.env --test --test-timeout=60000 \"tests/e2e/**/*.test.js\"",
     "test:db": "node --env-file-if-exists=.env --test --test-timeout=60000 \"tests/db/**/*.test.js\"",
@@ -45,6 +48,7 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@labqueue/queue": "0.1.0",
     "fastify": "^5.12.5",
     "postgres": "~3.4.9"
   },
@@ -52,6 +56,9 @@
     "*.{js,mjs,cjs}": [
       "prettier --check",
       "eslint"
+    ],
+    "*.ts": [
+      "prettier --check"
     ],
     "*.{yml,yaml}": [
       "prettier --check"

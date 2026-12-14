@@ -3,7 +3,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["dist/", "coverage/"] },
+  { ignores: ["dist/", "coverage/", "packages/*/dist/"] },
   js.configs.recommended,
   {
     languageOptions: {

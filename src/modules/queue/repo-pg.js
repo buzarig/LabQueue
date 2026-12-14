@@ -2,7 +2,7 @@
 // функція — один запит із data.md, «Запити сценаріїв»; жодна не ходить у
 // циклі за кількістю записів.
 
-/** @typedef {import("./model.js").Entry} Entry */
+/** @typedef {import("@labqueue/queue").Entry} Entry */
 
 /** @param {Date | null} value */
 const iso = (value) => (value ? value.toISOString() : null);

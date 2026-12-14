@@ -30,7 +30,7 @@ LabQueue дає окрему чергу на кожне заняття:
   на PostgreSQL 17 з тією самою поведінкою. Транзакції під блокуванням за
   викладачем, ідемпотентність, обробка збоїв джерела, без N+1
   ([DEFENSE лаби 2](docs/defense/lab2.md)).
-- **Лаба 3** — тести всіх рівнів: unit (машина станів `transitions.js`),
+- **Лаба 3** — тести всіх рівнів: unit (машина станів `transitions`),
   integration на PostgreSQL, E2E зібраного `dist/`; покриття c8, мутації
   Stryker і аудит слабких тестів ([DEFENSE лаби 3](docs/defense/lab3.md)).
 - **Лаба 4** — CI/CD: `make check` у GitHub Actions блокує мердж у `main`;
@@ -52,12 +52,12 @@ make verify   # make check + звіти в reports/lab5/ + дата й sha (пе
 | Команда | Що робить |
 |---|---|
 | `make check` | формат, лінт, типи, проба JSDoc, межі модулів, `make test`, збірка, smoke-тест, історія комітів, гігієна ([standards/checks.md](standards/checks.md)) |
-| `make test` | БД (`make db-up`, якщо `DATABASE_URL` не задано в середовищі) і міграції → `test-unit` (`node:test` + Vitest для `transitions.js` з порогом c8) → `test-integration` (сценарна сюїта на memory і pg, `tests/db`) → `test-e2e` (зібраний `dist/` на PostgreSQL через HTTP) → звіт покриття `src/` (c8) |
+| `make test` | БД (`make db-up`, якщо `DATABASE_URL` не задано в середовищі) і міграції → `test-unit` (`node:test` + Vitest для `packages/queue/src/transitions.ts` з порогом c8) → `test-integration` (сценарна сюїта на memory і pg, `tests/db`) → `test-e2e` (зібраний `dist/` на PostgreSQL через HTTP) → звіт покриття `src/` (c8) |
 | `make verify` | `make check` + відтворення відмов hook-ів і порушень меж у тимчасовому клоні + звіти тестів, покриття й мутацій + PR з навмисними порушеннями CI (CHK-24) і staging (CHK-25) → `reports/lab5/`, підсумок — `reports/lab5/verify.txt` (звіти попередніх лаб — `reports/lab1/`–`reports/lab5/`) |
 | `make report-scenarios` | лише звіт сценарної сюїти на статиці → `reports/lab5/scenarios-memory.txt` (К9 лаби 2) |
 | `make report-scenarios-pg`, `make report-failures`, `make report-queries` | звіти етапу БД лаби 2: сюїта на PostgreSQL (К10), збої (К14), запити без N+1 (К16) → `reports/lab5/` |
-| `make report-unit`, `make report-db`, `make report-e2e`, `make report-coverage` | звіти лаби 3 (критерій 18): unit, інтеграційні на PostgreSQL, E2E, покриття `src/` і `transitions.js` → `reports/lab5/` |
-| `make mutation` (`make test-mutation`) | мутаційне тестування `transitions.js` (Stryker + Vitest) і звіт із класифікацією вижилих → `reports/lab5/mutation.txt`; HTML Stryker — `coverage/mutation/mutation.html`. Не входить у `make check` |
+| `make report-unit`, `make report-db`, `make report-e2e`, `make report-coverage` | звіти лаби 3 (критерій 18): unit, інтеграційні на PostgreSQL, E2E, покриття `src/` і `packages/queue/src/transitions.ts` → `reports/lab5/` |
+| `make mutation` (`make test-mutation`) | мутаційне тестування `packages/queue/src/transitions.ts` (Stryker + Vitest) і звіт із класифікацією вижилих → `reports/lab5/mutation.txt`; HTML Stryker — `coverage/mutation/mutation.html`. Не входить у `make check` |
 | `make load` | лаба 5: суміш S11/S9/S10/S12 (autocannon, 10 з'єднань, розігрів 15 с, замір 60 с, 5 повторів, перед кожним — `checkpoint` і пауза 60 с (`LOAD_PAUSE_S`); `LOAD_REPEATS` — інша кількість; `LOAD_STAGE` — етап: `baseline` типово, далі `fix`, `library`) на окремій БД `labqueue_load` і зібраному `dist/` → `reports/lab5/<етап>/load.json`: стенд, `/version`, набір, RPS, помилки, p50/p95/p99 за сценаріями, медіана й розкид ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md), [ADR-0047](docs/adr/0047-stend-navantazhennia.md)). Не входить у `make check` |
 | `make profile` | та сама суміш, один повтор під `node --cpu-prof`: CPU за групами й функціями, RSS і heapUsed щосекунди, час SQL з `pg_stat_statements` → `reports/lab5/<етап>/profile.json`, `reports/lab5/<етап>/app.cpuprofile` (Chrome DevTools → Performance) |
 | `make explain` | після `make profile`: `EXPLAIN (ANALYZE, BUFFERS)` запиту з найбільшим сумарним часом — у стані після навантаження і на свіжому наборі, з підрахунком рядків → `reports/lab5/<етап>/explain.txt` (критерій 8) |
@@ -156,10 +156,11 @@ Railway сам збирає образ із [Dockerfile](Dockerfile); у GitHub 
 | `esbuild` | dev | збірка `src/` у `dist/` і вшивання sha для `/version`; CHK-05 ([ADR-0012](docs/adr/0012-esbuild-i-smoke-po-dist.md), [ADR-0019](docs/adr/0019-dzherelo-sha-dlia-version.md)) |
 | `husky` | dev | встановлює git-hooks під час `npm install`: pre-commit, commit-msg, pre-push ([ADR-0011](docs/adr/0011-husky-i-lint-staged.md)) |
 | `postgres` | prod | драйвер PostgreSQL із tagged templates: репозиторії, `unitOfWork`, міграції ([ADR-0032](docs/adr/0032-postgresql-postgres-js.md)) |
+| `@labqueue/queue` | prod (workspace) | домен черги — машина станів, сценарії S4–S13, контракти залежностей; `packages/queue`, TypeScript ([ADR-0048](docs/adr/0048-mezha-biblioteky-queue.md), [ADR-0049](docs/adr/0049-di-kontrakty-queue.md)) |
 | `lint-staged` | dev | pre-commit перевіряє формат і лінт лише staged-файлів ([ADR-0011](docs/adr/0011-husky-i-lint-staged.md)) |
-| `vitest` | dev | unit-тести `transitions.js`, які мутує Stryker; решта тестів — `node:test` ([ADR-0038](docs/adr/0038-vitest-dlia-transitions.md)) |
-| `c8` | dev | покриття V8: звіт по `src/` і поріг гілок для `transitions.js` у `make test` ([ADR-0039](docs/adr/0039-c8-pokryttia.md)) |
-| `@stryker-mutator/core` | dev | мутаційне тестування `transitions.js`, `make mutation` ([ADR-0040](docs/adr/0040-stryker-mutatsii-transitions.md)) |
+| `vitest` | dev | unit-тести `packages/queue/src/transitions.ts`, які мутує Stryker; решта тестів — `node:test` ([ADR-0038](docs/adr/0038-vitest-dlia-transitions.md)) |
+| `c8` | dev | покриття V8: звіт по `src/` і поріг гілок для `packages/queue/src/transitions.ts` у `make test` ([ADR-0039](docs/adr/0039-c8-pokryttia.md)) |
+| `@stryker-mutator/core` | dev | мутаційне тестування `packages/queue/src/transitions.ts`, `make mutation` ([ADR-0040](docs/adr/0040-stryker-mutatsii-transitions.md)) |
 | `@stryker-mutator/vitest-runner` | dev | раннер Vitest для Stryker: покриття мутантів на тест ([ADR-0040](docs/adr/0040-stryker-mutatsii-transitions.md)) |
 | `autocannon` | dev | навантаження `make load` і `make profile`: суміш сценаріїв, затримка кожної відповіді ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md)) |
 | `@types/autocannon` | dev | типи autocannon для `tsc --checkJs` у `scripts/load/` ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md)) |
