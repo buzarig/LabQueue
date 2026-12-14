@@ -1,5 +1,5 @@
 # Єдиний інтерфейс команд (ADR-0014). Склад цілей — standards/checks.md.
-.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging load profile explain report-regression
+.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging load profile explain report-regression lighthouse
 
 # Маркер встановлених пакетів: npm ci, якщо node_modules відсутній або
 # package-lock.json новіший за нього (sf-4).
@@ -193,6 +193,12 @@ explain: $(DEPS)
 report-regression: $(DEPS)
 	node scripts/db.js up
 	node scripts/demo-regression.js
+
+# Критерій 9 (ADR-0050): сторінка / зі збірки dist/ (STORAGE=memory, дані через
+# API), Lighthouse mobile ×3 у headless Google Chrome → reports/<лаба>/lighthouse/.
+# Не входить у make check: потрібен встановлений Chrome.
+lighthouse: build
+	node scripts/lighthouse.js
 
 # Локальний кластер PostgreSQL 17 у .pgdata/ на 127.0.0.1:55432 (ADR-0033).
 # Роль, пароль і БД — з DATABASE_URL у .env. db-destroy видаляє всі дані.

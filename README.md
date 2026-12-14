@@ -62,7 +62,8 @@ make verify   # make check + звіти в reports/lab5/ + дата й sha (пе
 | `make profile` | та сама суміш, один повтор під `node --cpu-prof`: CPU за групами й функціями, RSS і heapUsed щосекунди, час SQL з `pg_stat_statements` → `reports/lab5/<етап>/profile.json`, `reports/lab5/<етап>/app.cpuprofile` (Chrome DevTools → Performance) |
 | `make explain` | після `make profile`: `EXPLAIN (ANALYZE, BUFFERS)` запиту з найбільшим сумарним часом — у стані після навантаження і на свіжому наборі, з підрахунком рядків → `reports/lab5/<етап>/explain.txt` (критерій 8) |
 | `make report-regression` | регресійний тест вузького місця S9 (`tests/db/summaries-rows.test.js`) у тимчасовому клоні: падає на коді базової лінії, проходить на HEAD → `reports/lab5/regression.txt` (критерій 11) |
-| `make build` і `node --env-file=.env dist/main.js` | запуск застосунку на PostgreSQL (`STORAGE=pg` типово, `DATABASE_URL`); `STORAGE=memory` — статика без БД. Без БД застосунок не стартує (код 1). Технічні маршрути: `GET /health`, `GET /ready`, `GET /version`; порт — `PORT`, за замовчуванням 3000; адреса — `HOST`, за замовчуванням `localhost` (у контейнері `::`, ADR-0043) |
+| `make lighthouse` | лаба 5, критерій 9: сторінка `/` зі збірки `dist/` (`STORAGE=memory`, дані через API: заняття `kn-21`, черга з `s-2` і `s-3`), Lighthouse 13 mobile ×3 у headless Google Chrome на `/?user=s-1` → `reports/lab5/lighthouse/summary.json` (LCP, CLS, TBT, FCP, Speed Index, оцінка; медіани й пороги spec) і `median.html`; код 1 понад поріг ([ADR-0050](docs/adr/0050-storinka-i-lighthouse.md)). Потрібен Chrome; не входить у `make check` |
+| `make build` і `node --env-file=.env dist/main.js` | запуск застосунку на PostgreSQL (`STORAGE=pg` типово, `DATABASE_URL`); `STORAGE=memory` — статика без БД. Без БД застосунок не стартує (код 1). Технічні маршрути: `GET /health`, `GET /ready`, `GET /version`; сторінка `GET /?user=s-1` — заняття групи й стан черг ([ADR-0050](docs/adr/0050-storinka-i-lighthouse.md)); порт — `PORT`, за замовчуванням 3000; адреса — `HOST`, за замовчуванням `localhost` (у контейнері `::`, ADR-0043) |
 
 Git-hooks ставляться під час `npm install`:
 - **pre-commit** — формат і лінт staged-файлів;
@@ -164,3 +165,5 @@ Railway сам збирає образ із [Dockerfile](Dockerfile); у GitHub 
 | `@stryker-mutator/vitest-runner` | dev | раннер Vitest для Stryker: покриття мутантів на тест ([ADR-0040](docs/adr/0040-stryker-mutatsii-transitions.md)) |
 | `autocannon` | dev | навантаження `make load` і `make profile`: суміш сценаріїв, затримка кожної відповіді ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md)) |
 | `@types/autocannon` | dev | типи autocannon для `tsc --checkJs` у `scripts/load/` ([ADR-0046](docs/adr/0046-instrumenty-vymiriv.md)) |
+| `lighthouse` | dev | `make lighthouse`: LCP, CLS, TBT сторінки `/` у mobile-конфігурації ([ADR-0050](docs/adr/0050-storinka-i-lighthouse.md)) |
+| `chrome-launcher` | dev | `make lighthouse`: запуск headless Google Chrome для кожного прогону ([ADR-0050](docs/adr/0050-storinka-i-lighthouse.md)) |

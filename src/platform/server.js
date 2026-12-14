@@ -3,6 +3,7 @@ import Fastify from "fastify";
 import { translateDbError } from "./db/errors.js";
 import { toErrorResponse } from "./errors.js";
 import { idempotencyHook } from "./idempotency.js";
+import { PAGE_CSP, PAGE_HTML } from "./page.js";
 
 const REQUEST_ID = /^[A-Za-z0-9._:-]{1,100}$/;
 
@@ -132,6 +133,16 @@ export function createServer({
       },
     },
     async () => ({ sha }),
+  );
+
+  // Статична сторінка (ADR-0050): сама без даних, тому публічна; дані бере
+  // з /sessions з X-User-Id із ?user=.
+  app.get("/", { config: { public: true } }, async (request, reply) =>
+    reply
+      .header("content-type", "text/html; charset=utf-8")
+      .header("cache-control", "no-cache")
+      .header("content-security-policy", PAGE_CSP)
+      .send(PAGE_HTML),
   );
 
   return app;

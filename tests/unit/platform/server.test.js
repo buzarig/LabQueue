@@ -1,6 +1,7 @@
 // Платформа: processId і X-Request-Id, processId і користувач у логах з
 // будь-якого рівня (К5, ADR-0030), один глобальний обробник помилок (К6, ADR-0031).
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { createContext } from "../../../src/platform/context.js";
 import { shapedError } from "../../../src/platform/errors.js";
@@ -237,4 +238,35 @@ test("/ready: 200 ready, а без джерела — 503 unavailable; X-User-Id
 test("контекст: current() поза запитом — помилка, а не тиха робота без контексту", () => {
   const context = createContext();
   assert.throws(() => context.current(), /поза запитом/);
+});
+
+test("сторінка /: HTML без X-User-Id, CSP пропускає лише власні стиль і скрипт (ADR-0050)", async () => {
+  const { app } = await setup();
+  const res = await app.inject({ url: "/?user=s-1" });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.headers["content-type"], "text/html; charset=utf-8");
+  assert.equal(res.headers["cache-control"], "no-cache");
+
+  const inline = (/** @type {string} */ tag) => {
+    const match = res.body.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
+    assert.ok(match, tag);
+    return /** @type {string} */ (match[1]);
+  };
+  const hash = (/** @type {string} */ text) =>
+    `'sha256-${createHash("sha256").update(text).digest("base64")}'`;
+  const csp = String(res.headers["content-security-policy"]);
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /connect-src 'self'/);
+  assert.ok(csp.includes(`script-src ${hash(inline("script"))}`), csp);
+  assert.ok(csp.includes(`style-src ${hash(inline("style"))}`), csp);
+
+  // Скрипт синтаксично коректний, ходить по /sessions з X-User-Id і не
+  // вставляє дані як розмітку.
+  const script = inline("script");
+  assert.doesNotThrow(() => new Function(script));
+  assert.match(
+    script,
+    /fetch\("\/sessions", \{ headers: \{ "x-user-id": user \} \}\)/,
+  );
+  assert.doesNotMatch(script, /innerHTML|outerHTML|insertAdjacentHTML/);
 });
