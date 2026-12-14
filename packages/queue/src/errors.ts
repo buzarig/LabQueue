@@ -1,13 +1,19 @@
-// Помилки queue за формою { code, statusCode } (ADR-0031, data.md «Каталог помилок»).
+// Помилки queue за формою { code, statusCode } (ADR-0031, ADR-0048, data.md
+// «Каталог помилок»).
 // SESSION_NOT_FOUND і NOT_SESSION_OWNER — ті самі коди, що в sessions: queue
 // не імпортує внутрішніх файлів іншого модуля (правило 1).
 
-/**
- * @param {string} code
- * @param {number} statusCode
- * @param {string} message
- */
-function domainError(code, statusCode, message) {
+/** Доменна помилка: код і HTTP-статус із каталогу помилок data.md. */
+export interface DomainError extends Error {
+  code: string;
+  statusCode: number;
+}
+
+function domainError(
+  code: string,
+  statusCode: number,
+  message: string,
+): DomainError {
   return Object.assign(new Error(message), { code, statusCode });
 }
 
@@ -27,8 +33,7 @@ export const submittingInProgress = () =>
     409,
     "Хтось ще здає: спершу зафіксуйте результат",
   );
-/** @param {string} from @param {string} to */
-export const sessionStateConflict = (from, to) =>
+export const sessionStateConflict = (from: string, to: string) =>
   domainError(
     "SESSION_STATE_CONFLICT",
     409,
@@ -58,13 +63,11 @@ export const teacherBusy = () =>
   );
 export const queueEmpty = () =>
   domainError("QUEUE_EMPTY", 409, "У черзі немає тих, хто очікує");
-/** @param {string} from @param {string} to */
-export const entryStateConflict = (from, to) =>
+export const entryStateConflict = (from: string, to: string) =>
   domainError(
     "ENTRY_STATE_CONFLICT",
     409,
     `Запис не можна перевести зі стану ${from} у ${to}`,
   );
-/** @param {string} detail */
-export const scoreMismatch = (detail) =>
+export const scoreMismatch = (detail: string) =>
   domainError("SCORE_MISMATCH", 422, detail);

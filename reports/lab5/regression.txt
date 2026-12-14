@@ -1,0 +1,43 @@
+# К11 лаби 5: регресійна перевірка вузького місця S9 (summaries)
+# Відтворення: make report-regression, вихідний коміт 808594b488313954249347f58b78fa065dd03ecb
+
+## До виправлення: код базової лінії 6ef27c8d9e4709f60e0884ade22e9bcabb1ef504 + тест із HEAD
+# Команда: node --test tests/db/summaries-rows.test.js
+# Код виходу: 1 (очікувано ≠ 0 — тест ловить вузьке місце)
+
+✖ S9: summaries читає лише активні записи — 3 в черзі, 2000 в історії (<ms>)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>
+
+✖ failing tests:
+
+test at tests/db/summaries-rows.test.js:93:1
+✖ S9: summaries читає лише активні записи — 3 в черзі, 2000 в історії (<ms>)
+  AssertionError [ERR_ASSERTION]: summaries прочитав 2003 рядків queue.entries, активних — 3
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+## Після виправлення: HEAD 808594b488313954249347f58b78fa065dd03ecb
+# Команда: node --test tests/db/summaries-rows.test.js
+# Код виходу: 0 (очікувано 0)
+
+✔ S9: summaries читає лише активні записи — 3 в черзі, 2000 в історії (<ms>)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>

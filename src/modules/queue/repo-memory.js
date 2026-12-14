@@ -1,8 +1,8 @@
 // queue у пам'яті (ADR-0027): queue.entries і queue.no_shows, як у data.md.
-import { ACTIVE } from "./model.js";
+import { ACTIVE } from "@labqueue/queue";
 
-/** @typedef {import("./model.js").Entry} Entry */
-/** @typedef {import("./model.js").NoShow} NoShow */
+/** @typedef {import("@labqueue/queue").Entry} Entry */
+/** @typedef {import("@labqueue/queue").NoShow} NoShow */
 
 /** @param {string} status */
 const isActive = (status) =>
@@ -10,7 +10,7 @@ const isActive = (status) =>
 
 /**
  * @param {{ store: import("../../platform/memory.js").MemoryStore }} deps
- * @returns {import("./repo.js").QueueRepo}
+ * @returns {import("@labqueue/queue").QueueRepo}
  */
 export function createQueueRepoMemory({ store }) {
   /** @type {ReturnType<typeof store.table<Entry>>} */
@@ -82,7 +82,7 @@ export function createQueueRepoMemory({ store }) {
     },
     async summaries(sessionIds) {
       const wanted = new Set(sessionIds);
-      /** @type {Map<string, import("./model.js").QueueSummary>} */
+      /** @type {Map<string, import("@labqueue/queue").QueueSummary>} */
       const result = new Map(
         [...wanted].map((sessionId) => [
           sessionId,

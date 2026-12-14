@@ -16,10 +16,10 @@ import {
   requeue,
   result,
   start,
-} from "../../src/modules/queue/transitions.js";
+} from "../../packages/queue/src/transitions.ts";
 
-/** @typedef {import("../../src/modules/queue/model.js").Entry} Entry */
-/** @typedef {import("../../src/modules/queue/model.js").EntryStatus} EntryStatus */
+/** @typedef {import("../../packages/queue/src/model.ts").Entry} Entry */
+/** @typedef {import("../../packages/queue/src/model.ts").EntryStatus} EntryStatus */
 
 /** @type {EntryStatus[]} */
 const STATUSES = [

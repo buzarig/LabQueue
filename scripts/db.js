@@ -110,7 +110,8 @@ function up() {
     console.log(`db: кластер створено в ${data}`);
   }
   if (!running(bin)) {
-    const opts = `-p ${PORT} -c listen_addresses=127.0.0.1 -c unix_socket_directories='${base}'`;
+    // pg_stat_statements — для make profile (ADR-0046); діє після перезапуску.
+    const opts = `-p ${PORT} -c listen_addresses=127.0.0.1 -c unix_socket_directories='${base}' -c shared_preload_libraries=pg_stat_statements`;
     const start = run(join(bin, "pg_ctl"), [
       "start",
       "-D",

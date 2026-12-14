@@ -2,7 +2,7 @@
 // функція — один запит із data.md, «Запити сценаріїв»; жодна не ходить у
 // циклі за кількістю записів.
 
-/** @typedef {import("./model.js").Entry} Entry */
+/** @typedef {import("@labqueue/queue").Entry} Entry */
 
 /** @param {Date | null} value */
 const iso = (value) => (value ? value.toISOString() : null);
@@ -31,7 +31,7 @@ const COLUMNS = `id, session_id, teacher_id, student_id, lab_id, status, seq,
 
 /**
  * @param {{ db: import("../../platform/db/index.js").DbAccess }} deps
- * @returns {import("./repo.js").QueueRepo}
+ * @returns {import("@labqueue/queue").QueueRepo}
  */
 export function createQueueRepoPg({ db }) {
   const sql = () => db.read();
@@ -138,6 +138,7 @@ export function createQueueRepoPg({ db }) {
             as called_student_id
         from queue.entries
         where session_id = any(${[...new Set(sessionIds)]}::uuid[])
+          and status in ('waiting', 'called', 'submitting')
         group by session_id`;
       return rows.map((row) => ({
         sessionId: row.sessionId,

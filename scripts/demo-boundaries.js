@@ -1,7 +1,8 @@
 // CHK-11 (К10): обхід точки входу, цикл, заборонений напрям і залежність
-// домену від fastify (правило 7) валять make check. Кожне порушення — окремо, у чистому тимчасовому клоні.
+// домену від fastify (правило 7) валять make check; з лаби 5 — і межа
+// бібліотеки @labqueue/queue (ADR-0048). Кожне порушення — окремо, у чистому тимчасовому клоні.
 // Реальний вивід — reports/<лаба>/boundaries.txt.
-import { appendFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { must, run, withSandbox, writeReport } from "./demo-lib.js";
 
@@ -54,6 +55,25 @@ const VIOLATIONS = [
       "src/modules/queue/index.js": 'export { Fastify } from "./logic.js";\n',
     },
   },
+  {
+    // Не postgres чи node:crypto: з types: [] їх відкидає вже tsc і make
+    // check не доходить до меж; імпорт коду застосунку tsc пропускає.
+    name: "Бібліотека знає про застосунок: @labqueue/queue імпортує platform/db",
+    rule: "lib-isolated (ADR-0048, лаба 5)",
+    write: {
+      "packages/queue/src/leak.ts":
+        'import "../../../src/platform/db/index.js";\n',
+    },
+    append: { "packages/queue/src/index.ts": 'export * from "./leak.ts";\n' },
+  },
+  {
+    name: "Застосунок в обхід пакета: queue імпортує джерело бібліотеки",
+    rule: "lib-entry-only (ADR-0048, лаба 5)",
+    append: {
+      "src/modules/queue/index.js":
+        'export { ACTIVE } from "../../../packages/queue/src/model.ts";\n',
+    },
+  },
 ];
 
 withSandbox(({ tmp, repo }) => {
@@ -69,7 +89,9 @@ withSandbox(({ tmp, repo }) => {
       throw new Error(`${violation.name}: у виводі немає ${violation.rule}`);
     }
     must("git", ["checkout", "--quiet", "--", "."], repo);
-    must("git", ["clean", "-fdq", "src"], repo);
+    must("git", ["clean", "-fdq", "src", "packages/queue/src"], repo);
+    // tsc не прибирає з dist файли видалених джерел — збираємо наново.
+    rmSync(join(repo, "packages/queue/dist"), { recursive: true, force: true });
     return {
       name: `${violation.name} — очікуване правило ${violation.rule}`,
       command: "make check",

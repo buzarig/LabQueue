@@ -6,15 +6,19 @@
 FROM node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+# Workspace-бібліотека (ADR-0048): npm ci має бачити її package.json.
+COPY packages/queue/package.json ./packages/queue/
 # --ignore-scripts: husky (prepare) без git у контейнері не встановиться.
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 # Railway передає sha коміту в збірку лише для оголошеного ARG; git тут
 # немає, тож scripts/build.js бере sha зі змінної (ADR-0019, «Уточнення»).
 ARG RAILWAY_GIT_COMMIT_SHA
-RUN npm run build
+# Спершу бібліотека @labqueue/queue (tsc → dist/), потім застосунок, який
+# лишає її зовнішнім пакетом.
+RUN npm run build -w @labqueue/queue && npm run build
 
-# Кінцева стадія: dist/, prod-залежності, міграції, seed.
+# Кінцева стадія: dist/, зібрана бібліотека, prod-залежності, міграції, seed.
 FROM node:24-slim
 WORKDIR /app
 ENV NODE_ENV=production
@@ -22,7 +26,9 @@ ENV NODE_ENV=production
 # застосунку (ADR-0043). Порт — PORT, який задає Railway.
 ENV HOST=::
 COPY package.json package-lock.json ./
+COPY packages/queue/package.json ./packages/queue/
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+COPY --from=build /app/packages/queue/dist ./packages/queue/dist
 COPY --from=build /app/dist ./dist
 COPY migrations ./migrations
 COPY scripts/migrate.js scripts/migrate-background.js scripts/seed.js scripts/seed-on-start.js ./scripts/

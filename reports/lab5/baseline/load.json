@@ -1,0 +1,510 @@
+{
+  "lab": "lab5",
+  "stage": "baseline",
+  "sha": "6ef27c8d9e4709f60e0884ade22e9bcabb1ef504",
+  "date": "2026-12-14T16:01:15.142Z",
+  "environment": {
+    "cpu": "Apple M5",
+    "cores": 10,
+    "ramGb": 16,
+    "os": "Darwin 27.0.0 (Darwin Kernel Version 27.0.0: Tue Aug 11 21:02:59 PDT 2026; root:xnu-13432.1.9~1/RELEASE_ARM64_T8142)",
+    "node": "v24.21.0",
+    "postgres": "17.11 (Homebrew)"
+  },
+  "config": {
+    "connections": 10,
+    "warmupS": 15,
+    "measureS": 60,
+    "pauseS": 60,
+    "repeats": 5,
+    "mix": "S11 50 : S9 30 : S10 10 : S12 10"
+  },
+  "dataset": {
+    "groups": 10,
+    "students": 500,
+    "sessions": 100,
+    "open_sessions": 10,
+    "open_queue_limit": 30,
+    "entries": 10000,
+    "active_entries": 100
+  },
+  "summary": {
+    "rps": {
+      "median": 6102.9,
+      "min": 5689.3,
+      "max": 6363.8
+    },
+    "errors": 0,
+    "p50": {
+      "median": 1.38,
+      "min": 1.31,
+      "max": 1.5
+    },
+    "p95": {
+      "median": 2.9,
+      "min": 2.8,
+      "max": 3.12
+    },
+    "p99": {
+      "median": 3.65,
+      "min": 3.46,
+      "max": 4.7
+    },
+    "cpuShare": {
+      "median": 1.11,
+      "min": 1.06,
+      "max": 1.12
+    },
+    "rssMbMax": {
+      "median": 243,
+      "min": 220,
+      "max": 249
+    },
+    "scenarios": {
+      "S11": {
+        "rps": {
+          "median": 3051.5,
+          "min": 2844.7,
+          "max": 3181.9
+        },
+        "errors": 0,
+        "p50": {
+          "median": 1.04,
+          "min": 1.03,
+          "max": 1.11
+        },
+        "p95": {
+          "median": 1.58,
+          "min": 1.49,
+          "max": 1.86
+        },
+        "p99": {
+          "median": 2.36,
+          "min": 2.21,
+          "max": 3.03
+        }
+      },
+      "S9": {
+        "rps": {
+          "median": 1830.9,
+          "min": 1706.8,
+          "max": 1909.1
+        },
+        "errors": 0,
+        "p50": {
+          "median": 1.84,
+          "min": 1.72,
+          "max": 1.89
+        },
+        "p95": {
+          "median": 2.7,
+          "min": 2.58,
+          "max": 2.89
+        },
+        "p99": {
+          "median": 3.2,
+          "min": 3.11,
+          "max": 4.2
+        }
+      },
+      "S10": {
+        "rps": {
+          "median": 610.3,
+          "min": 569,
+          "max": 636.4
+        },
+        "errors": 0,
+        "p50": {
+          "median": 2.75,
+          "min": 2.66,
+          "max": 2.87
+        },
+        "p95": {
+          "median": 3.89,
+          "min": 3.65,
+          "max": 4.41
+        },
+        "p99": {
+          "median": 5.08,
+          "min": 4.59,
+          "max": 7.88
+        }
+      },
+      "S12": {
+        "rps": {
+          "median": 610.2,
+          "min": 568.9,
+          "max": 636.3
+        },
+        "errors": 0,
+        "p50": {
+          "median": 2.02,
+          "min": 1.94,
+          "max": 2.11
+        },
+        "p95": {
+          "median": 2.95,
+          "min": 2.75,
+          "max": 3.39
+        },
+        "p99": {
+          "median": 3.99,
+          "min": 3.58,
+          "max": 6.06
+        }
+      }
+    }
+  },
+  "repeats": [
+    {
+      "repeat": 1,
+      "requests": 374860,
+      "rps": 6247.7,
+      "errors": 0,
+      "connectionErrors": 0,
+      "p50": 1.34,
+      "p95": 2.8,
+      "p99": 3.54,
+      "max": 171.31,
+      "scenarios": {
+        "S11": {
+          "requests": 187433,
+          "rps": 3123.9,
+          "errors": 0,
+          "statuses": {
+            "200": 187433
+          },
+          "p50": 1.03,
+          "p95": 1.5,
+          "p99": 2.33,
+          "max": 100.1
+        },
+        "S9": {
+          "requests": 112457,
+          "rps": 1874.3,
+          "errors": 0,
+          "statuses": {
+            "200": 112457
+          },
+          "p50": 1.79,
+          "p95": 2.62,
+          "p99": 3.15,
+          "max": 69.58
+        },
+        "S10": {
+          "requests": 37488,
+          "rps": 624.8,
+          "errors": 0,
+          "statuses": {
+            "201": 37488
+          },
+          "p50": 2.66,
+          "p95": 3.65,
+          "p99": 4.76,
+          "max": 40.56
+        },
+        "S12": {
+          "requests": 37482,
+          "rps": 624.7,
+          "errors": 0,
+          "statuses": {
+            "200": 37482
+          },
+          "p50": 1.94,
+          "p95": 2.75,
+          "p99": 3.75,
+          "max": 171.31
+        }
+      },
+      "process": {
+        "samples": 60,
+        "cpuMs": 66384,
+        "cpuShare": 1.11,
+        "rssMbMax": 233,
+        "heapUsedMbMax": 106,
+        "loopP99MsMax": 32.37,
+        "loopMaxMs": 77.46
+      }
+    },
+    {
+      "repeat": 2,
+      "requests": 341357,
+      "rps": 5689.3,
+      "errors": 0,
+      "connectionErrors": 0,
+      "p50": 1.5,
+      "p95": 3.11,
+      "p99": 4.42,
+      "max": 192.57,
+      "scenarios": {
+        "S11": {
+          "requests": 170680,
+          "rps": 2844.7,
+          "errors": 0,
+          "statuses": {
+            "200": 170680
+          },
+          "p50": 1.11,
+          "p95": 1.86,
+          "p99": 3.01,
+          "max": 150.27
+        },
+        "S9": {
+          "requests": 102405,
+          "rps": 1706.8,
+          "errors": 0,
+          "statuses": {
+            "200": 102405
+          },
+          "p50": 1.84,
+          "p95": 2.73,
+          "p99": 3.63,
+          "max": 146.29
+        },
+        "S10": {
+          "requests": 34138,
+          "rps": 569,
+          "errors": 0,
+          "statuses": {
+            "201": 34138
+          },
+          "p50": 2.87,
+          "p95": 4.41,
+          "p99": 7.03,
+          "max": 192.57
+        },
+        "S12": {
+          "requests": 34134,
+          "rps": 568.9,
+          "errors": 0,
+          "statuses": {
+            "200": 34134
+          },
+          "p50": 2.11,
+          "p95": 3.39,
+          "p99": 5.62,
+          "max": 78.8
+        }
+      },
+      "process": {
+        "samples": 60,
+        "cpuMs": 63442,
+        "cpuShare": 1.06,
+        "rssMbMax": 243,
+        "heapUsedMbMax": 99,
+        "loopP99MsMax": 27.74,
+        "loopMaxMs": 129.7
+      }
+    },
+    {
+      "repeat": 3,
+      "requests": 381825,
+      "rps": 6363.8,
+      "errors": 0,
+      "connectionErrors": 0,
+      "p50": 1.31,
+      "p95": 2.81,
+      "p99": 3.46,
+      "max": 11.55,
+      "scenarios": {
+        "S11": {
+          "requests": 190915,
+          "rps": 3181.9,
+          "errors": 0,
+          "statuses": {
+            "200": 190915
+          },
+          "p50": 1.04,
+          "p95": 1.49,
+          "p99": 2.21,
+          "max": 10.03
+        },
+        "S9": {
+          "requests": 114547,
+          "rps": 1909.1,
+          "errors": 0,
+          "statuses": {
+            "200": 114547
+          },
+          "p50": 1.72,
+          "p95": 2.58,
+          "p99": 3.11,
+          "max": 10.56
+        },
+        "S10": {
+          "requests": 38183,
+          "rps": 636.4,
+          "errors": 0,
+          "statuses": {
+            "201": 38183
+          },
+          "p50": 2.7,
+          "p95": 3.69,
+          "p99": 4.59,
+          "max": 11.55
+        },
+        "S12": {
+          "requests": 38180,
+          "rps": 636.3,
+          "errors": 0,
+          "statuses": {
+            "200": 38180
+          },
+          "p50": 1.98,
+          "p95": 2.75,
+          "p99": 3.58,
+          "max": 9.77
+        }
+      },
+      "process": {
+        "samples": 60,
+        "cpuMs": 67316,
+        "cpuShare": 1.12,
+        "rssMbMax": 220,
+        "heapUsedMbMax": 112,
+        "loopP99MsMax": 10.97,
+        "loopMaxMs": 11.45
+      }
+    },
+    {
+      "repeat": 4,
+      "requests": 366174,
+      "rps": 6102.9,
+      "errors": 0,
+      "connectionErrors": 0,
+      "p50": 1.38,
+      "p95": 2.9,
+      "p99": 3.65,
+      "max": 61.5,
+      "scenarios": {
+        "S11": {
+          "requests": 183091,
+          "rps": 3051.5,
+          "errors": 0,
+          "statuses": {
+            "200": 183091
+          },
+          "p50": 1.06,
+          "p95": 1.58,
+          "p99": 2.36,
+          "max": 46.23
+        },
+        "S9": {
+          "requests": 109851,
+          "rps": 1830.9,
+          "errors": 0,
+          "statuses": {
+            "200": 109851
+          },
+          "p50": 1.85,
+          "p95": 2.7,
+          "p99": 3.2,
+          "max": 27.87
+        },
+        "S10": {
+          "requests": 36618,
+          "rps": 610.3,
+          "errors": 0,
+          "statuses": {
+            "201": 36618
+          },
+          "p50": 2.75,
+          "p95": 3.89,
+          "p99": 5.08,
+          "max": 17.83
+        },
+        "S12": {
+          "requests": 36614,
+          "rps": 610.2,
+          "errors": 0,
+          "statuses": {
+            "200": 36614
+          },
+          "p50": 2.02,
+          "p95": 2.95,
+          "p99": 3.99,
+          "max": 61.5
+        }
+      },
+      "process": {
+        "samples": 60,
+        "cpuMs": 66419,
+        "cpuShare": 1.11,
+        "rssMbMax": 246,
+        "heapUsedMbMax": 110,
+        "loopP99MsMax": 13.33,
+        "loopMaxMs": 17.09
+      }
+    },
+    {
+      "repeat": 5,
+      "requests": 342630,
+      "rps": 5710.5,
+      "errors": 0,
+      "connectionErrors": 0,
+      "p50": 1.43,
+      "p95": 3.12,
+      "p99": 4.7,
+      "max": 364.72,
+      "scenarios": {
+        "S11": {
+          "requests": 171319,
+          "rps": 2855.3,
+          "errors": 0,
+          "statuses": {
+            "200": 171319
+          },
+          "p50": 1.04,
+          "p95": 1.77,
+          "p99": 3.03,
+          "max": 316.77
+        },
+        "S9": {
+          "requests": 102786,
+          "rps": 1713.1,
+          "errors": 0,
+          "statuses": {
+            "200": 102786
+          },
+          "p50": 1.89,
+          "p95": 2.89,
+          "p99": 4.2,
+          "max": 315.83
+        },
+        "S10": {
+          "requests": 34265,
+          "rps": 571.1,
+          "errors": 0,
+          "statuses": {
+            "201": 34265
+          },
+          "p50": 2.84,
+          "p95": 4.4,
+          "p99": 7.88,
+          "max": 364.72
+        },
+        "S12": {
+          "requests": 34260,
+          "rps": 571,
+          "errors": 0,
+          "statuses": {
+            "200": 34260
+          },
+          "p50": 2.08,
+          "p95": 3.35,
+          "p99": 6.06,
+          "max": 144.33
+        }
+      },
+      "process": {
+        "samples": 60,
+        "cpuMs": 63327,
+        "cpuShare": 1.06,
+        "rssMbMax": 249,
+        "heapUsedMbMax": 106,
+        "loopP99MsMax": 28.1,
+        "loopMaxMs": 263.59
+      }
+    }
+  ]
+}

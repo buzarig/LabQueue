@@ -1,7 +1,7 @@
 // Звіти покриття c8 (spec лаби 3, критерії 11–12; ADR-0039):
 //   coverage-src.txt         — src/ за unit та integration; дані лишає make test
 //                              у coverage/src/tmp, тут лише зведення без порогу;
-//   coverage-transitions.txt — Vitest-тести transitions.js з порогом гілок і
+//   coverage-transitions.txt — Vitest-тести transitions.ts з порогом гілок і
 //                              функцій 80 % (npm run test:transitions).
 // Падає, якщо даних make test немає або поріг не виконано.
 //
@@ -49,7 +49,7 @@ writeFileSync(
 writeFileSync(
   join(reports, "coverage-transitions.txt"),
   [
-    "# К12 лаби 3: покриття transitions.js Vitest-тестами, поріг гілок і функцій 80 % (ціль 100 %)",
+    "# К12 лаби 3: покриття transitions.ts Vitest-тестами, поріг гілок і функцій 80 % (ціль 100 %)",
     `# Відтворення: make report-coverage, вихідний коміт ${sha}`,
     "# Команда: npm run test:transitions (c8 --check-coverage --branches 80 --functions 80 vitest run)",
     `# Код виходу: ${transitions.code} (очікувано 0)`,

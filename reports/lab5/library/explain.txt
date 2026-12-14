@@ -1,0 +1,75 @@
+# К8 лаби 5: EXPLAIN (ANALYZE, BUFFERS) запиту з найбільшим сумарним часом
+# Відтворення: make profile && make explain
+sha (profile.json): 6b1b473dfdf4499e0023d475cb81578ad8c4c49f
+
+## Запит (pg_stat_statements за замір make profile)
+викликів: 337596, сумарно: 7150.9 мс, у середньому: 0.021 мс, рядків: 337596
+select s.id, s.subject_id, s.group_id, s.teacher_id, s.starts_at, s.room,
+        s.queue_limit, s.state,
+        coalesce(array_agg(sl.lab_id order by sl.lab_id)
+          filter (where sl.lab_id is not null), '{}') as lab_ids
+      from sessions.sessions s
+      left join sessions.session_labs sl on sl.session_id = s.id
+      where s.id = $1
+      group by s.id
+      order by s.starts_at, s.id
+
+Параметри — типові значення з набору для групи lg-01 (PARAMS у scripts/load/explain.js).
+
+## 1. Стан після make profile (набір + записи від навантаження)
+  entries: 69787
+  entries_of_group: 6978
+  left_entries: 60774
+  idempotency_keys: 119564
+
+Sort  (cost=8.47..8.47 rows=1 width=97) (actual time=0.015..0.015 rows=1 loops=1)
+  Sort Key: s.starts_at
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4
+  ->  GroupAggregate  (cost=8.43..8.46 rows=1 width=97) (actual time=0.014..0.014 rows=1 loops=1)
+        Buffers: shared hit=4
+        ->  Sort  (cost=8.43..8.44 rows=3 width=72) (actual time=0.012..0.012 rows=3 loops=1)
+              Sort Key: sl.lab_id
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=4
+              ->  Nested Loop Left Join  (cost=0.00..8.40 rows=3 width=72) (actual time=0.005..0.011 rows=3 loops=1)
+                    Buffers: shared hit=4
+                    ->  Seq Scan on sessions s  (cost=0.00..3.25 rows=1 width=65) (actual time=0.002..0.004 rows=1 loops=1)
+                          Filter: (id = '88b0d88c-4f55-f4a8-472c-4c0b6cee31d1'::uuid)
+                          Rows Removed by Filter: 99
+                          Buffers: shared hit=2
+                    ->  Seq Scan on session_labs sl  (cost=0.00..5.12 rows=3 width=23) (actual time=0.002..0.006 rows=3 loops=1)
+                          Filter: (session_id = '88b0d88c-4f55-f4a8-472c-4c0b6cee31d1'::uuid)
+                          Rows Removed by Filter: 247
+                          Buffers: shared hit=2
+Planning Time: 0.028 ms
+Execution Time: 0.021 ms
+
+## 2. Свіжий набір (критерій 2)
+  entries: 10000
+  entries_of_group: 1000
+  left_entries: 990
+  idempotency_keys: 0
+
+Sort  (cost=8.47..8.47 rows=1 width=97) (actual time=0.015..0.015 rows=1 loops=1)
+  Sort Key: s.starts_at
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4
+  ->  GroupAggregate  (cost=8.43..8.46 rows=1 width=97) (actual time=0.014..0.015 rows=1 loops=1)
+        Buffers: shared hit=4
+        ->  Sort  (cost=8.43..8.44 rows=3 width=72) (actual time=0.012..0.012 rows=3 loops=1)
+              Sort Key: sl.lab_id
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=4
+              ->  Nested Loop Left Join  (cost=0.00..8.40 rows=3 width=72) (actual time=0.004..0.011 rows=3 loops=1)
+                    Buffers: shared hit=4
+                    ->  Seq Scan on sessions s  (cost=0.00..3.25 rows=1 width=65) (actual time=0.002..0.004 rows=1 loops=1)
+                          Filter: (id = '88b0d88c-4f55-f4a8-472c-4c0b6cee31d1'::uuid)
+                          Rows Removed by Filter: 99
+                          Buffers: shared hit=2
+                    ->  Seq Scan on session_labs sl  (cost=0.00..5.12 rows=3 width=23) (actual time=0.002..0.006 rows=3 loops=1)
+                          Filter: (session_id = '88b0d88c-4f55-f4a8-472c-4c0b6cee31d1'::uuid)
+                          Rows Removed by Filter: 247
+                          Buffers: shared hit=2
+Planning Time: 0.026 ms
+Execution Time: 0.022 ms

@@ -1,13 +1,20 @@
 # Єдиний інтерфейс команд (ADR-0014). Склад цілей — standards/checks.md.
-.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging
+.PHONY: check verify mutation test-mutation format lint typecheck typecheck-probe boundaries test test-unit test-integration test-e2e db-ready coverage coverage-clean scenarios test-db build smoke commits hygiene report-scenarios report-scenarios-pg report-failures report-queries report-unit report-db report-e2e report-coverage db-up db-down db-destroy db-migrate db-seed report-ci-violations report-staging load profile explain report-regression lighthouse
 
 # Маркер встановлених пакетів: npm ci, якщо node_modules відсутній або
 # package-lock.json новіший за нього (sf-4).
-DEPS := node_modules/.package-lock.json
+NPM := node_modules/.package-lock.json
+# Бібліотека @labqueue/queue (ADR-0048): застосунок імпортує її зібраний
+# dist/, тож вона збирається перед типами, тестами й збіркою.
+LIB := packages/queue/dist/index.js
+DEPS := $(NPM) $(LIB)
 
-$(DEPS): package-lock.json
+$(NPM): package-lock.json
 	npm ci
 	@mkdir -p node_modules && touch $@
+
+$(LIB): $(NPM) $(wildcard packages/queue/src/*.ts) packages/queue/tsconfig.json packages/queue/package.json
+	npm run --silent build -w @labqueue/queue
 
 # Покриття src/ (ADR-0039): unit- та інтеграційні прогони пишуть дані V8 в одну
 # теку, ціль coverage зводить їх в один звіт. Порогу тут немає.
@@ -41,7 +48,7 @@ boundaries: $(DEPS)
 	npm run --silent boundaries
 
 # CHK-14: юніт-тести src/ (node:test, ADR-0010). CHK-19: Vitest-тести
-# transitions.js під c8 — нижче 80 % гілок чи функцій ціль падає (ADR-0038,
+# transitions.ts під c8 — нижче 80 % гілок чи функцій ціль падає (ADR-0038,
 # ADR-0039, sf-1 лаби 3).
 test-unit: $(DEPS)
 	$(C8_SRC) npm run --silent test
@@ -107,7 +114,7 @@ commits: $(DEPS)
 hygiene: $(DEPS)
 	npm run --silent hygiene
 
-# CHK-20: мутаційне тестування transitions.js (Stryker + Vitest, ADR-0040) і
+# CHK-20: мутаційне тестування transitions.ts (Stryker + Vitest, ADR-0040) і
 # звіт із класифікацією вижилих → reports/<лаба>/mutation.txt. Не входить у
 # check: запускається окремо (spec лаби 3, критерій 13).
 mutation: $(DEPS)
@@ -138,7 +145,7 @@ report-queries: $(DEPS)
 	node --env-file-if-exists=.env scripts/report-queries.js
 
 # Звіти лаби 3 (критерій 18) → reports/<лаба>/: unit (К4–К6), integration на
-# PostgreSQL (К7–К8), E2E (К9–К10), покриття src/ і transitions.js (К11–К12).
+# PostgreSQL (К7–К8), E2E (К9–К10), покриття src/ і transitions.ts (К11–К12).
 # Мутації (К13–К14) — make mutation. Усе разом — make verify.
 report-unit: $(DEPS)
 	node scripts/report-tests.js unit
@@ -158,9 +165,40 @@ report-ci-violations: $(DEPS)
 	node scripts/report-ci-violations.js
 
 # CHK-25 (критерії 4, 5, 11 лаби 4): публічний staging відповідає, /version =
-# вершина origin/main із зеленим CI → reports/<лаба>/staging.txt.
+# вершина origin/main із зеленим CI; з лаби 5 (критерій 6) — контрольний S9:
+# 1 з'єднання, 1 запит/с, 15 с → reports/<лаба>/staging.txt.
 report-staging: $(DEPS)
 	node scripts/report-staging.js
+
+# Лаба 5 (spec, критерії 1–5 і 7; ADR-0046, ADR-0047): суміш S11/S9/S10/S12 на
+# окремій БД labqueue_load і зібраному dist/ → reports/<лаба>/load.json;
+# профіль CPU, RAM і SQL → reports/<лаба>/profile.json, app.cpuprofile.
+# Не входять у make check: повний make load триває ~10 хв.
+load: build
+	node scripts/db.js up
+	node scripts/load/run.js
+
+profile: build
+	node scripts/db.js up
+	node scripts/load/profile.js
+
+# Критерій 8: EXPLAIN (ANALYZE, BUFFERS) найдорожчого запиту з profile.json
+# → reports/<лаба>/explain.txt. Після make profile.
+explain: $(DEPS)
+	node scripts/db.js up
+	node scripts/load/explain.js
+
+# Критерій 11: регресійний тест summaries падає на коді базової лінії й
+# проходить на HEAD — у тимчасовому клоні → reports/<лаба>/regression.txt.
+report-regression: $(DEPS)
+	node scripts/db.js up
+	node scripts/demo-regression.js
+
+# Критерій 9 (ADR-0050): сторінка / зі збірки dist/ (STORAGE=memory, дані через
+# API), Lighthouse mobile ×3 у headless Google Chrome → reports/<лаба>/lighthouse/.
+# Не входить у make check: потрібен встановлений Chrome.
+lighthouse: build
+	node scripts/lighthouse.js
 
 # Локальний кластер PostgreSQL 17 у .pgdata/ на 127.0.0.1:55432 (ADR-0033).
 # Роль, пароль і БД — з DATABASE_URL у .env. db-destroy видаляє всі дані.

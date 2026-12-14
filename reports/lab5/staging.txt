@@ -1,0 +1,23 @@
+# К4, К5, К11 лаби 4 і К6 лаби 5: staging на Railway — публічний доступ, версія з main, seed, контрольний S9
+# Відтворення: make report-staging
+# Staging: https://labqueue-production-405b3fa1.up.railway.app
+
+origin/main:          213acc339644242f7abbbc726983e61d5767192c
+CI (GitHub Actions):  success
+GET /health:          200 {"status":"ok"}
+GET /ready:           200 {"status":"ready"}
+GET /version:         200 {"sha":"213acc339644242f7abbbc726983e61d5767192c"}
+GET /sessions (s-1):  200 (користувач із seed, критерій 11)
+/version = main:      так
+
+## Контрольний прогін S9 (лаба 5, критерій 6)
+# autocannon: 1 з'єднання, 1 запит/с, 15 с; GET /sessions від s-1
+# Лише читання. Затримка включає мережу до Railway, тож з локальними
+# вимірами (reports/lab5/<етап>/load.json) порівнювати не можна;
+# на ~15 запитах p99 збігається з максимумом.
+/version до і після:  213acc339644242f7abbbc726983e61d5767192c / 213acc339644242f7abbbc726983e61d5767192c
+запитів:              15
+статуси:              {"200":15}
+помилок / таймаутів:  0 / 0
+p50 / p95 / p99:      327.99 / 414.04 / 414.04 мс
+max:                  414.04 мс

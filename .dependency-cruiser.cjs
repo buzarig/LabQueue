@@ -161,6 +161,25 @@ module.exports = {
       },
       to: {},
     },
+    // Межа бібліотеки @labqueue/queue (ADR-0048, ADR-0049; лаба 5). Перевіряємо
+    // зібраний dist/: dependency-cruiser 18 не розбирає TypeScript 7, а tsc
+    // переносить імпорти src/*.ts у dist/*.js один в один (лише типи стерто).
+    {
+      name: "lib-isolated",
+      comment:
+        "ADR-0048: бібліотека імпортує лише власні файли — без node:-модулів, postgres, fastify і src/ застосунку; залежності приходять портами (ADR-0049).",
+      severity: "error",
+      from: { path: "^packages/queue/dist/" },
+      to: { pathNot: "^packages/queue/dist/" },
+    },
+    {
+      name: "lib-entry-only",
+      comment:
+        "ADR-0048: застосунок бачить бібліотеку лише через пакет @labqueue/queue (exports → dist/index.js), не через її джерело.",
+      severity: "error",
+      from: { path: "^src/" },
+      to: { path: "^packages/", pathNot: "^packages/queue/dist/index\\.js$" },
+    },
     {
       name: "not-to-dev-dep",
       comment:

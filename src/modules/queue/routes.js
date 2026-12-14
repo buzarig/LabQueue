@@ -33,7 +33,7 @@ const idOf = (request) => /** @type {{ id: string }} */ (request.params).id;
 
 /**
  * @param {import("fastify").FastifyInstance} app
- * @param {{ service: import("./service.js").QueueService }} deps
+ * @param {{ service: import("@labqueue/queue").QueueService }} deps
  */
 export function registerQueueRoutes(app, { service }) {
   const sessionProps = {
@@ -215,7 +215,7 @@ export function registerQueueRoutes(app, { service }) {
     async (request) =>
       service.result(
         idOf(request),
-        /** @type {import("./model.js").Result} */ (request.body),
+        /** @type {import("@labqueue/queue").Result} */ (request.body),
       ),
   );
 
